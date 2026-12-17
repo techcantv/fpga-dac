@@ -1,0 +1,184 @@
+# What FPGA DAC must do, numbered: the root of traceability (npi.req; `python3 -m npi.req requirements.toml`).
+# id: PREFIX-N (PWR, IO, MECH, ENV, SAFE, COST...). verify: analysis | test | inspection | demo.
+# status: open | met | failed | waived; measured: filled in from bring-up results.
+
+# ---------------------------------------------------------------- audio performance
+[[req]]
+id = "AUD-1"
+text = "THD+N below -110 dB (1 kHz, 0 dBFS-1 dB, 20 Hz-20 kHz bandwidth) at the balanced output"
+verify = "analysis"
+note = "Verified by the dac-sim step (summary thdn_db, ok_when thdn_db < -110): bit-exact modulator + jittered reclock + FIR with 0.1 % resistors + OPA1612 noise, FFT in dac_fft.png; then an audio analyser at bring-up"
+
+[[req]]
+id = "AUD-2"
+text = "Dynamic range above 120 dB A-weighted (-60 dBFS method) at the balanced output"
+verify = "analysis"
+note = "Verified by the dac-sim step (summary dr_a_db, ok_when dr_a_db > 120)"
+
+[[req]]
+id = "AUD-3"
+text = "Single-ended RCA output 2.0 Vrms +-0.2 dB at 0 dBFS into 10 kohm"
+verify = "test"
+
+[[req]]
+id = "AUD-4"
+text = "Balanced XLR output 4.0 Vrms +-0.2 dB at 0 dBFS into 600 ohm"
+verify = "test"
+
+[[req]]
+id = "AUD-5"
+text = "Frequency response 20 Hz-20 kHz within +-0.1 dB at 44.1 kHz and above"
+verify = "analysis"
+
+[[req]]
+id = "AUD-6"
+text = "No pop above 1 mV at the outputs on power-up, power-down, input or sample-rate change (relay mute)"
+verify = "test"
+
+# ---------------------------------------------------------------- conversion architecture
+[[req]]
+id = "DSP-1"
+text = "No DAC chip: conversion by the FPGA's 5th-order (or higher) 1-bit delta-sigma modulator at 128 fs and a 4-tap semi-digital FIR in discrete flip-flops"
+verify = "inspection"
+note = "gateware/dac.v dsm5 (5th-order CIFB, NTF max gain 1.5, 0 dBFS = modulation index 0.5 so -3 dBFS is 0.35: stable); verified by the gateware-sim step (mismatches == 0 against sim/model.py, snr_db)"
+
+[[req]]
+id = "DSP-2"
+text = "Oversampling interpolation filter: halfband 2x with passband ripple +-0.01 dB to 0.4535 fs and stopband above 90 dB from 0.5465 fs, then CIC3 to 128 fs"
+verify = "analysis"
+note = "sim/model.py halfband (131-tap Kaiser, beta 10) and CIC3; exercised in the gateware-sim and dac-sim steps"
+
+[[req]]
+id = "DSP-3"
+text = "Output bits reclocked by flip-flops clocked from the master oscillator (MCLK/8), on their own regulated rail (+3V3_REF)"
+verify = "inspection"
+
+[[req]]
+id = "DSP-4"
+text = "Two master oscillators, 45.1584 MHz and 49.152 MHz; the unused one is unpowered"
+verify = "test"
+
+[[req]]
+id = "DSP-5"
+text = "Gateware in Verilog: simulated with iverilog (bit-exact against the model) and synthesized with yosys for the iCE40UP5K"
+verify = "analysis"
+note = "Verified by the gateware-sim (mismatches == 0) and gateware-synth (luts <= 5280, dsps <= 8, brams <= 30) steps; place and route / Fmax pending nextpnr (README)"
+
+[[req]]
+id = "DSP-6"
+text = "Digital volume control in 0.5 dB steps, 0 to -80 dB and mute, with at least 32-bit internal precision"
+verify = "demo"
+
+# ---------------------------------------------------------------- inputs and controls
+[[req]]
+id = "IO-1"
+text = "USB-C, USB Audio Class 2 (USB 2.0 high speed, 90 ohm D+/D- pair), 2 channels out (44.1 to 384 kHz, up to 32-bit, to the DAC) and 2 channels in (44.1 to 96 kHz, 24-bit, from the PCM1863), through an XMOS XU316 on the board (QSPI boot flash, xSYS2 JTAG header), asynchronous, clocked by the DAC's MCLK"
+verify = "test"
+
+[[req]]
+id = "IO-2"
+text = "S/PDIF coax input (75 ohm, 0.5 Vpp) and Toslink optical input, 32 to 192 kHz, decoded in the FPGA"
+verify = "test"
+note = "Rev A gateware decodes up to 96 kHz (4 MCLK per cell); 192 kHz needs DDR input sampling (SB_IO), planned"
+
+[[req]]
+id = "IO-3"
+text = "Input select button; LEDs show the active input (USB, coax, optical)"
+verify = "demo"
+
+[[req]]
+id = "IO-4"
+text = "Sample-rate LEDs: 44.1 kHz or 48 kHz family and the multiple (x1, x2, x4, x8)"
+verify = "demo"
+
+[[req]]
+id = "IO-5"
+text = "Volume up / down buttons"
+verify = "demo"
+
+# ---------------------------------------------------------------- headphones
+[[req]]
+id = "HP-1"
+text = "Headphone output on the front: 6.35 mm stereo jack and 3.5 mm 4-pole headset jack (CTIA), from the single-ended output through a TPA6120A2 on +-12 V; level set by the digital volume"
+verify = "inspection"
+
+[[req]]
+id = "HP-2"
+text = "Headphone level at 0 dBFS: at least 2.5 Vrms into 300 ohm and 1.6 Vrms (80 mW) into 32 ohm; output impedance 22 ohm"
+verify = "test"
+note = "Gain 1.30 (Rf 1k / Ri 3.3k): 2.86 Vrms behind 22R"
+
+[[req]]
+id = "HP-3"
+text = "Headphone THD+N below -90 dB at 1 kHz, 100 mW into 32 ohm, and below -100 dB at 2 Vrms into 300 ohm (20 Hz-20 kHz)"
+verify = "test"
+note = "TPA6120A2 datasheet 7.6: -90 dB at 32 ohm / 100 mW (+-15 V), 108-112 dB into 10 kohm"
+
+[[req]]
+id = "HP-4"
+text = "Headphone output noise below 5 uVrms A-weighted with digital silence; no pop above 3 mV at power-up, power-down, input or sample-rate change (relay mute with the line outputs)"
+verify = "test"
+
+# ---------------------------------------------------------------- microphones / recording
+[[req]]
+id = "MIC-1"
+text = "Studio microphone input on the front: XLR / 6.35 mm combo (balanced), INA217 preamp with switchable gain 20 / 40 / 60 dB, then the ADC's PGA -12 to +32 dB"
+verify = "test"
+
+[[req]]
+id = "MIC-2"
+text = "Microphone EIN better than -125 dBu (150 ohm source, 60 dB gain, 20 Hz-20 kHz unweighted)"
+verify = "analysis"
+note = "INA217 1.3 nV/rtHz with the 150 ohm source's 1.57 nV/rtHz: 2.0 nV/rtHz, -128.6 dBu over 20 kHz"
+
+[[req]]
+id = "MIC-3"
+text = "Switchable 48 V phantom power, 48 V +-4 V through 6.81 kohm 0.1 % feeds (IEC 61938 P48), up to 10 mA per microphone, off by default, indicated by an LED"
+verify = "test"
+
+[[req]]
+id = "MIC-4"
+text = "Headset microphone on the 3.5 mm jack's sleeve (CTIA) with plug-in power: about 2.6 V through 2.2 kohm"
+verify = "test"
+
+[[req]]
+id = "MIC-5"
+text = "Recording ADC PCM1863, 24-bit, 44.1 to 96 kHz, its input mux picking the headset microphone or the XLR preamp on each channel; recorded over USB (IO-1)"
+verify = "test"
+
+# ---------------------------------------------------------------- power
+[[req]]
+id = "PWR-1"
+text = "Runs from 12 V DC (10.8 to 13.2 V) through a 5.5 x 2.1 mm barrel jack, reverse-polarity protected"
+verify = "test"
+
+[[req]]
+id = "PWR-2"
+text = "Input current below 900 mA at 12 V with the line outputs and the headphones (32 ohm) at full scale and phantom power on"
+verify = "test"
+
+[[req]]
+id = "PWR-3"
+text = "Analog rails +-12 V within 2 %, from isolated modules and LT3045 / LT3094 ultra-low-noise regulators"
+verify = "test"
+
+[[req]]
+id = "PWR-4"
+text = "Flip-flop reference rail +3V3_REF within 1 %, noise below 2 uVrms (10 Hz-100 kHz)"
+verify = "test"
+
+[[req]]
+id = "PWR-5"
+text = "Digital rails: +5 V, +3.3 V within 3 %, FPGA core +1.2 V within 5 %"
+verify = "test"
+
+# ---------------------------------------------------------------- mechanics, cost
+[[req]]
+id = "MECH-1"
+text = "160 x 120 mm four-layer board (JLC04161H-7628), four M3 holes; inputs and line outputs on the rear edge; buttons, headphone jacks, microphone combo jack and its switches on the front edge"
+verify = "inspection"
+
+[[req]]
+id = "COST-1"
+text = "Board unit cost below 120 USD at 10 units (PCB + assembly + parts, FPGA and XLR jacks included)"
+verify = "analysis"

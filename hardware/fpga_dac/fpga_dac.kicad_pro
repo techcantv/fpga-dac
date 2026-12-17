@@ -1,0 +1,460 @@
+{
+  "meta": {
+    "filename": "fpga_dac.kicad_pro",
+    "version": 1
+  },
+  "sheets": [
+    [
+      "368cdf8d-f3ad-5fbe-bde3-628f5f52f71c",
+      "Root"
+    ],
+    [
+      "1637cbde-5a46-5f7e-8c3c-c4fbd4919d59",
+      "Power: 12 V input, +-12 V analog, 5 / 3.3 / 1.2 V digital, reference and clock rails"
+    ],
+    [
+      "4acc71c1-6bf7-523c-b69d-719ddba7dcbf",
+      "FPGA, configuration flash, inputs (USB bridge, S/PDIF), controls"
+    ],
+    [
+      "928557f9-51b8-5353-81e1-097fb0c8e406",
+      "Master clocks, MCLK/8 divider, reclocking flip-flops and the FIR taps"
+    ],
+    [
+      "687b0ef9-f457-5c7a-84d6-1d2048dce510",
+      "Output stages: difference amplifier, Sallen-Key low-pass, balanced drivers, mute"
+    ],
+    [
+      "b2e7df8e-74f8-5667-96b7-a7660ae451e4",
+      "USB audio bridge: XMOS XU316, QSPI boot flash, 24 MHz crystal, 0.9 / 1.8 V rails"
+    ],
+    [
+      "64729446-c9bf-528d-be05-75d80c56cbd0",
+      "Headphone amplifier, microphone preamp, phantom power, recording ADC"
+    ]
+  ],
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_clearance": 0.15,
+        "min_track_width": 0.15,
+        "min_via_diameter": 0.5,
+        "min_through_hole_diameter": 0.3,
+        "min_via_annular_width": 0.13,
+        "min_copper_edge_clearance": 0.3,
+        "min_hole_clearance": 0.25,
+        "min_hole_to_hole": 0.25,
+        "min_resolved_spokes": 1,
+        "min_text_height": 0.8,
+        "min_text_thickness": 0.08
+      },
+      "rule_severities": {}
+    }
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "track_width": 0.15,
+        "clearance": 0.18,
+        "via_diameter": 0.56,
+        "via_drill": 0.3,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "priority": 2147483647,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Power",
+        "track_width": 0.5,
+        "clearance": 0.2,
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "priority": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Rail",
+        "track_width": 0.2,
+        "clearance": 0.15,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "priority": 1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Clock",
+        "track_width": 0.2,
+        "clearance": 0.25,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "priority": 2,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Audio",
+        "track_width": 0.2,
+        "clearance": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "priority": 3,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "USB",
+        "track_width": 0.2,
+        "clearance": 0.15,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "priority": 4,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "HV",
+        "track_width": 0.25,
+        "clearance": 0.6,
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "priority": 5,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      }
+    ],
+    "netclass_patterns": [
+      {
+        "netclass": "Power",
+        "pattern": "VIN"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VIN_RAW"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+5V"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+15V_RAW"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "-15V_RAW"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+12VA"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "-12VA"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "Rail",
+        "pattern": "+3V3"
+      },
+      {
+        "netclass": "Rail",
+        "pattern": "+1V2"
+      },
+      {
+        "netclass": "Rail",
+        "pattern": "+3V3_REF"
+      },
+      {
+        "netclass": "Rail",
+        "pattern": "+3V3_CLK"
+      },
+      {
+        "netclass": "Rail",
+        "pattern": "+3V3_O44"
+      },
+      {
+        "netclass": "Rail",
+        "pattern": "+3V3_O48"
+      },
+      {
+        "netclass": "Rail",
+        "pattern": "GND"
+      },
+      {
+        "netclass": "Rail",
+        "pattern": "+0V9"
+      },
+      {
+        "netclass": "Rail",
+        "pattern": "+1V8"
+      },
+      {
+        "netclass": "Rail",
+        "pattern": "XU_PLL_AVDD"
+      },
+      {
+        "netclass": "Rail",
+        "pattern": "+3V3_ADC"
+      },
+      {
+        "netclass": "Rail",
+        "pattern": "ADC_LDO"
+      },
+      {
+        "netclass": "Rail",
+        "pattern": "P48_VIN"
+      },
+      {
+        "netclass": "USB",
+        "pattern": "USB_DP"
+      },
+      {
+        "netclass": "USB",
+        "pattern": "USB_DN"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P48"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P48_RAW"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P48_SWN"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "XLR_IN_H"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "XLR_IN_C"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P48_LED_A"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "MCLK"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "MCLK44"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "MCLK48"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "MCLK_FPGA"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "MCLK_DIV"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "DSM_CLK"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "DSM_CLK_O"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "XO44"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "XO48"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "DS_L*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "DS_R*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "SUM_*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "L?_T*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "R?_T*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "DIFF_*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "SK?_*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "SE_*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "HOT_*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "COLD_*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "INV_*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "RCA_*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "XLR_L_*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "XLR_R_*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "HPA_*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "HP_L"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "HP_R"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "MIC_H"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "MIC_C"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "INA_*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "PRE_OUT"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "PRE_ATT"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "HS_MIC"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "ADC_L1*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "ADC_L2*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "ADC_R1*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "ADC_R2*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "ADC_MICBIAS"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "ADC_VREF"
+      }
+    ],
+    "meta": {
+      "version": 4
+    }
+  },
+  "text_variables": {
+    "STACKUP": "JLC04161H-7628"
+  }
+}

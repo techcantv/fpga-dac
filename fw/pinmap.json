@@ -1,0 +1,1324 @@
+{
+ "mcu": null,
+ "pins": [],
+ "nets": [
+  {
+   "net": "+0V9",
+   "ident": "P0V9",
+   "pins": 26
+  },
+  {
+   "net": "+12VA",
+   "ident": "P12VA",
+   "pins": 26
+  },
+  {
+   "net": "+15V_RAW",
+   "ident": "P15V_RAW",
+   "pins": 7
+  },
+  {
+   "net": "+1V2",
+   "ident": "P1V2",
+   "pins": 9
+  },
+  {
+   "net": "+1V8",
+   "ident": "P1V8",
+   "pins": 12
+  },
+  {
+   "net": "+3V3",
+   "ident": "P3V3",
+   "pins": 57
+  },
+  {
+   "net": "+3V3_ADC",
+   "ident": "P3V3_ADC",
+   "pins": 4
+  },
+  {
+   "net": "+3V3_CLK",
+   "ident": "P3V3_CLK",
+   "pins": 9
+  },
+  {
+   "net": "+3V3_O44",
+   "ident": "P3V3_O44",
+   "pins": 5
+  },
+  {
+   "net": "+3V3_O48",
+   "ident": "P3V3_O48",
+   "pins": 5
+  },
+  {
+   "net": "+3V3_OPT",
+   "ident": "P3V3_OPT",
+   "pins": 3
+  },
+  {
+   "net": "+3V3_REF",
+   "ident": "P3V3_REF",
+   "pins": 25
+  },
+  {
+   "net": "+5V",
+   "ident": "P5V",
+   "pins": 24
+  },
+  {
+   "net": "-12VA",
+   "ident": "N12VA",
+   "pins": 26
+  },
+  {
+   "net": "-15V_RAW",
+   "ident": "N15V_RAW",
+   "pins": 7
+  },
+  {
+   "net": "ADC_DOUT",
+   "ident": "ADC_DOUT",
+   "pins": 2
+  },
+  {
+   "net": "ADC_L1",
+   "ident": "ADC_L1",
+   "pins": 3
+  },
+  {
+   "net": "ADC_L1_AC",
+   "ident": "ADC_L1_AC",
+   "pins": 2
+  },
+  {
+   "net": "ADC_L2",
+   "ident": "ADC_L2",
+   "pins": 3
+  },
+  {
+   "net": "ADC_L2_AC",
+   "ident": "ADC_L2_AC",
+   "pins": 2
+  },
+  {
+   "net": "ADC_LDO",
+   "ident": "ADC_LDO",
+   "pins": 3
+  },
+  {
+   "net": "ADC_MICBIAS",
+   "ident": "ADC_MICBIAS",
+   "pins": 3
+  },
+  {
+   "net": "ADC_R1",
+   "ident": "ADC_R1",
+   "pins": 3
+  },
+  {
+   "net": "ADC_R1_AC",
+   "ident": "ADC_R1_AC",
+   "pins": 2
+  },
+  {
+   "net": "ADC_R2",
+   "ident": "ADC_R2",
+   "pins": 3
+  },
+  {
+   "net": "ADC_R2_AC",
+   "ident": "ADC_R2_AC",
+   "pins": 2
+  },
+  {
+   "net": "ADC_SCKI",
+   "ident": "ADC_SCKI",
+   "pins": 2
+  },
+  {
+   "net": "ADC_SCL",
+   "ident": "ADC_SCL",
+   "pins": 3
+  },
+  {
+   "net": "ADC_SDA",
+   "ident": "ADC_SDA",
+   "pins": 3
+  },
+  {
+   "net": "ADC_VREF",
+   "ident": "ADC_VREF",
+   "pins": 2
+  },
+  {
+   "net": "ANA_PG",
+   "ident": "ANA_PG",
+   "pins": 4
+  },
+  {
+   "net": "BR_FS44",
+   "ident": "BR_FS44",
+   "pins": 3
+  },
+  {
+   "net": "BR_MCLK",
+   "ident": "BR_MCLK",
+   "pins": 3
+  },
+  {
+   "net": "BR_MCLK_O",
+   "ident": "BR_MCLK_O",
+   "pins": 2
+  },
+  {
+   "net": "BR_MUTE",
+   "ident": "BR_MUTE",
+   "pins": 3
+  },
+  {
+   "net": "BTN_INPUT",
+   "ident": "BTN_INPUT",
+   "pins": 3
+  },
+  {
+   "net": "BTN_VDN",
+   "ident": "BTN_VDN",
+   "pins": 3
+  },
+  {
+   "net": "BTN_VUP",
+   "ident": "BTN_VUP",
+   "pins": 3
+  },
+  {
+   "net": "CDONE",
+   "ident": "CDONE",
+   "pins": 3
+  },
+  {
+   "net": "COLD_L",
+   "ident": "COLD_L",
+   "pins": 4
+  },
+  {
+   "net": "COLD_L_O",
+   "ident": "COLD_L_O",
+   "pins": 2
+  },
+  {
+   "net": "COLD_R",
+   "ident": "COLD_R",
+   "pins": 4
+  },
+  {
+   "net": "COLD_R_O",
+   "ident": "COLD_R_O",
+   "pins": 2
+  },
+  {
+   "net": "CRESET_N",
+   "ident": "CRESET_N",
+   "pins": 3
+  },
+  {
+   "net": "DIFF_L",
+   "ident": "DIFF_L",
+   "pins": 4
+  },
+  {
+   "net": "DIFF_R",
+   "ident": "DIFF_R",
+   "pins": 4
+  },
+  {
+   "net": "DIV_CLR_N",
+   "ident": "DIV_CLR_N",
+   "pins": 2
+  },
+  {
+   "net": "DSM_CLK",
+   "ident": "DSM_CLK",
+   "pins": 10
+  },
+  {
+   "net": "DSM_CLK_O",
+   "ident": "DSM_CLK_O",
+   "pins": 2
+  },
+  {
+   "net": "DS_LN",
+   "ident": "DS_LN",
+   "pins": 2
+  },
+  {
+   "net": "DS_LN_R",
+   "ident": "DS_LN_R",
+   "pins": 2
+  },
+  {
+   "net": "DS_LP",
+   "ident": "DS_LP",
+   "pins": 2
+  },
+  {
+   "net": "DS_LP_R",
+   "ident": "DS_LP_R",
+   "pins": 2
+  },
+  {
+   "net": "DS_RN",
+   "ident": "DS_RN",
+   "pins": 2
+  },
+  {
+   "net": "DS_RN_R",
+   "ident": "DS_RN_R",
+   "pins": 2
+  },
+  {
+   "net": "DS_RP",
+   "ident": "DS_RP",
+   "pins": 2
+  },
+  {
+   "net": "DS_RP_R",
+   "ident": "DS_RP_R",
+   "pins": 2
+  },
+  {
+   "net": "FLASH_HOLD",
+   "ident": "FLASH_HOLD",
+   "pins": 2
+  },
+  {
+   "net": "FLASH_MISO",
+   "ident": "FLASH_MISO",
+   "pins": 3
+  },
+  {
+   "net": "FLASH_MOSI",
+   "ident": "FLASH_MOSI",
+   "pins": 3
+  },
+  {
+   "net": "FLASH_SCK",
+   "ident": "FLASH_SCK",
+   "pins": 3
+  },
+  {
+   "net": "FLASH_SS",
+   "ident": "FLASH_SS",
+   "pins": 4
+  },
+  {
+   "net": "FLASH_WP",
+   "ident": "FLASH_WP",
+   "pins": 2
+  },
+  {
+   "net": "GND",
+   "ident": "GND",
+   "pins": 284
+  },
+  {
+   "net": "HOT_L",
+   "ident": "HOT_L",
+   "pins": 3
+  },
+  {
+   "net": "HOT_L_O",
+   "ident": "HOT_L_O",
+   "pins": 2
+  },
+  {
+   "net": "HOT_R",
+   "ident": "HOT_R",
+   "pins": 3
+  },
+  {
+   "net": "HOT_R_O",
+   "ident": "HOT_R_O",
+   "pins": 2
+  },
+  {
+   "net": "HPA_L_FB",
+   "ident": "HPA_L_FB",
+   "pins": 3
+  },
+  {
+   "net": "HPA_L_IN",
+   "ident": "HPA_L_IN",
+   "pins": 2
+  },
+  {
+   "net": "HPA_L_O",
+   "ident": "HPA_L_O",
+   "pins": 2
+  },
+  {
+   "net": "HPA_L_OUT",
+   "ident": "HPA_L_OUT",
+   "pins": 3
+  },
+  {
+   "net": "HPA_R_FB",
+   "ident": "HPA_R_FB",
+   "pins": 3
+  },
+  {
+   "net": "HPA_R_IN",
+   "ident": "HPA_R_IN",
+   "pins": 2
+  },
+  {
+   "net": "HPA_R_O",
+   "ident": "HPA_R_O",
+   "pins": 2
+  },
+  {
+   "net": "HPA_R_OUT",
+   "ident": "HPA_R_OUT",
+   "pins": 3
+  },
+  {
+   "net": "HP_L",
+   "ident": "HP_L",
+   "pins": 4
+  },
+  {
+   "net": "HP_R",
+   "ident": "HP_R",
+   "pins": 4
+  },
+  {
+   "net": "HS_MIC",
+   "ident": "HS_MIC",
+   "pins": 4
+  },
+  {
+   "net": "I2S_BCLK",
+   "ident": "I2S_BCLK",
+   "pins": 3
+  },
+  {
+   "net": "I2S_DATA",
+   "ident": "I2S_DATA",
+   "pins": 2
+  },
+  {
+   "net": "I2S_LRCK",
+   "ident": "I2S_LRCK",
+   "pins": 3
+  },
+  {
+   "net": "INA_G20",
+   "ident": "INA_G20",
+   "pins": 2
+  },
+  {
+   "net": "INA_G40",
+   "ident": "INA_G40",
+   "pins": 2
+  },
+  {
+   "net": "INA_RG1",
+   "ident": "INA_RG1",
+   "pins": 4
+  },
+  {
+   "net": "INA_RG2",
+   "ident": "INA_RG2",
+   "pins": 4
+  },
+  {
+   "net": "INV_L",
+   "ident": "INV_L",
+   "pins": 4
+  },
+  {
+   "net": "INV_R",
+   "ident": "INV_R",
+   "pins": 4
+  },
+  {
+   "net": "LED_44K",
+   "ident": "LED_44K",
+   "pins": 2
+  },
+  {
+   "net": "LED_44K_A",
+   "ident": "LED_44K_A",
+   "pins": 2
+  },
+  {
+   "net": "LED_48K",
+   "ident": "LED_48K",
+   "pins": 2
+  },
+  {
+   "net": "LED_48K_A",
+   "ident": "LED_48K_A",
+   "pins": 2
+  },
+  {
+   "net": "LED_COAX_A",
+   "ident": "LED_COAX_A",
+   "pins": 2
+  },
+  {
+   "net": "LED_COAX_K",
+   "ident": "LED_COAX_K",
+   "pins": 2
+  },
+  {
+   "net": "LED_OPT_A",
+   "ident": "LED_OPT_A",
+   "pins": 2
+  },
+  {
+   "net": "LED_OPT_K",
+   "ident": "LED_OPT_K",
+   "pins": 2
+  },
+  {
+   "net": "LED_USB_A",
+   "ident": "LED_USB_A",
+   "pins": 2
+  },
+  {
+   "net": "LED_USB_K",
+   "ident": "LED_USB_K",
+   "pins": 2
+  },
+  {
+   "net": "LED_X1",
+   "ident": "LED_X1",
+   "pins": 2
+  },
+  {
+   "net": "LED_X1_A",
+   "ident": "LED_X1_A",
+   "pins": 2
+  },
+  {
+   "net": "LED_X2",
+   "ident": "LED_X2",
+   "pins": 2
+  },
+  {
+   "net": "LED_X2_A",
+   "ident": "LED_X2_A",
+   "pins": 2
+  },
+  {
+   "net": "LED_X4",
+   "ident": "LED_X4",
+   "pins": 2
+  },
+  {
+   "net": "LED_X4_A",
+   "ident": "LED_X4_A",
+   "pins": 2
+  },
+  {
+   "net": "LED_X8",
+   "ident": "LED_X8",
+   "pins": 2
+  },
+  {
+   "net": "LED_X8_A",
+   "ident": "LED_X8_A",
+   "pins": 2
+  },
+  {
+   "net": "LN_T0",
+   "ident": "LN_T0",
+   "pins": 3
+  },
+  {
+   "net": "LN_T1",
+   "ident": "LN_T1",
+   "pins": 3
+  },
+  {
+   "net": "LN_T10",
+   "ident": "LN_T10",
+   "pins": 3
+  },
+  {
+   "net": "LN_T11",
+   "ident": "LN_T11",
+   "pins": 3
+  },
+  {
+   "net": "LN_T12",
+   "ident": "LN_T12",
+   "pins": 3
+  },
+  {
+   "net": "LN_T13",
+   "ident": "LN_T13",
+   "pins": 3
+  },
+  {
+   "net": "LN_T14",
+   "ident": "LN_T14",
+   "pins": 3
+  },
+  {
+   "net": "LN_T15",
+   "ident": "LN_T15",
+   "pins": 2
+  },
+  {
+   "net": "LN_T2",
+   "ident": "LN_T2",
+   "pins": 3
+  },
+  {
+   "net": "LN_T3",
+   "ident": "LN_T3",
+   "pins": 3
+  },
+  {
+   "net": "LN_T4",
+   "ident": "LN_T4",
+   "pins": 3
+  },
+  {
+   "net": "LN_T5",
+   "ident": "LN_T5",
+   "pins": 3
+  },
+  {
+   "net": "LN_T6",
+   "ident": "LN_T6",
+   "pins": 3
+  },
+  {
+   "net": "LN_T7",
+   "ident": "LN_T7",
+   "pins": 3
+  },
+  {
+   "net": "LN_T8",
+   "ident": "LN_T8",
+   "pins": 3
+  },
+  {
+   "net": "LN_T9",
+   "ident": "LN_T9",
+   "pins": 3
+  },
+  {
+   "net": "LP_T0",
+   "ident": "LP_T0",
+   "pins": 3
+  },
+  {
+   "net": "LP_T1",
+   "ident": "LP_T1",
+   "pins": 3
+  },
+  {
+   "net": "LP_T10",
+   "ident": "LP_T10",
+   "pins": 3
+  },
+  {
+   "net": "LP_T11",
+   "ident": "LP_T11",
+   "pins": 3
+  },
+  {
+   "net": "LP_T12",
+   "ident": "LP_T12",
+   "pins": 3
+  },
+  {
+   "net": "LP_T13",
+   "ident": "LP_T13",
+   "pins": 3
+  },
+  {
+   "net": "LP_T14",
+   "ident": "LP_T14",
+   "pins": 3
+  },
+  {
+   "net": "LP_T15",
+   "ident": "LP_T15",
+   "pins": 2
+  },
+  {
+   "net": "LP_T2",
+   "ident": "LP_T2",
+   "pins": 3
+  },
+  {
+   "net": "LP_T3",
+   "ident": "LP_T3",
+   "pins": 3
+  },
+  {
+   "net": "LP_T4",
+   "ident": "LP_T4",
+   "pins": 3
+  },
+  {
+   "net": "LP_T5",
+   "ident": "LP_T5",
+   "pins": 3
+  },
+  {
+   "net": "LP_T6",
+   "ident": "LP_T6",
+   "pins": 3
+  },
+  {
+   "net": "LP_T7",
+   "ident": "LP_T7",
+   "pins": 3
+  },
+  {
+   "net": "LP_T8",
+   "ident": "LP_T8",
+   "pins": 3
+  },
+  {
+   "net": "LP_T9",
+   "ident": "LP_T9",
+   "pins": 3
+  },
+  {
+   "net": "MCLK",
+   "ident": "MCLK",
+   "pins": 4
+  },
+  {
+   "net": "MCLK44",
+   "ident": "MCLK44",
+   "pins": 3
+  },
+  {
+   "net": "MCLK48",
+   "ident": "MCLK48",
+   "pins": 3
+  },
+  {
+   "net": "MCLK_DIV",
+   "ident": "MCLK_DIV",
+   "pins": 2
+  },
+  {
+   "net": "MCLK_FPGA",
+   "ident": "MCLK_FPGA",
+   "pins": 2
+  },
+  {
+   "net": "MIC_C",
+   "ident": "MIC_C",
+   "pins": 5
+  },
+  {
+   "net": "MIC_H",
+   "ident": "MIC_H",
+   "pins": 5
+  },
+  {
+   "net": "MUTE_G",
+   "ident": "MUTE_G",
+   "pins": 3
+  },
+  {
+   "net": "MUTE_N",
+   "ident": "MUTE_N",
+   "pins": 2
+  },
+  {
+   "net": "OSC44_EN",
+   "ident": "OSC44_EN",
+   "pins": 3
+  },
+  {
+   "net": "OSC48_EN",
+   "ident": "OSC48_EN",
+   "pins": 3
+  },
+  {
+   "net": "P48",
+   "ident": "P48",
+   "pins": 7
+  },
+  {
+   "net": "P48_CC",
+   "ident": "P48_CC",
+   "pins": 2
+  },
+  {
+   "net": "P48_COMP",
+   "ident": "P48_COMP",
+   "pins": 2
+  },
+  {
+   "net": "P48_CS",
+   "ident": "P48_CS",
+   "pins": 3
+  },
+  {
+   "net": "P48_DR",
+   "ident": "P48_DR",
+   "pins": 2
+  },
+  {
+   "net": "P48_EN",
+   "ident": "P48_EN",
+   "pins": 3
+  },
+  {
+   "net": "P48_FA",
+   "ident": "P48_FA",
+   "pins": 2
+  },
+  {
+   "net": "P48_FB",
+   "ident": "P48_FB",
+   "pins": 4
+  },
+  {
+   "net": "P48_G",
+   "ident": "P48_G",
+   "pins": 3
+  },
+  {
+   "net": "P48_GD",
+   "ident": "P48_GD",
+   "pins": 2
+  },
+  {
+   "net": "P48_ISEN",
+   "ident": "P48_ISEN",
+   "pins": 3
+  },
+  {
+   "net": "P48_LED_A",
+   "ident": "P48_LED_A",
+   "pins": 2
+  },
+  {
+   "net": "P48_RAW",
+   "ident": "P48_RAW",
+   "pins": 5
+  },
+  {
+   "net": "P48_SWN",
+   "ident": "P48_SWN",
+   "pins": 3
+  },
+  {
+   "net": "P48_VIN",
+   "ident": "P48_VIN",
+   "pins": 5
+  },
+  {
+   "net": "PGFB_N12",
+   "ident": "PGFB_N12",
+   "pins": 3
+  },
+  {
+   "net": "PGFB_P12",
+   "ident": "PGFB_P12",
+   "pins": 3
+  },
+  {
+   "net": "PGFB_REF",
+   "ident": "PGFB_REF",
+   "pins": 3
+  },
+  {
+   "net": "PRE_ATT",
+   "ident": "PRE_ATT",
+   "pins": 4
+  },
+  {
+   "net": "PRE_OUT",
+   "ident": "PRE_OUT",
+   "pins": 2
+  },
+  {
+   "net": "PWR_LED_A",
+   "ident": "PWR_LED_A",
+   "pins": 2
+  },
+  {
+   "net": "RCA_L",
+   "ident": "RCA_L",
+   "pins": 3
+  },
+  {
+   "net": "RCA_R",
+   "ident": "RCA_R",
+   "pins": 3
+  },
+  {
+   "net": "RLY_DRV",
+   "ident": "RLY_DRV",
+   "pins": 6
+  },
+  {
+   "net": "RN_T0",
+   "ident": "RN_T0",
+   "pins": 3
+  },
+  {
+   "net": "RN_T1",
+   "ident": "RN_T1",
+   "pins": 3
+  },
+  {
+   "net": "RN_T10",
+   "ident": "RN_T10",
+   "pins": 3
+  },
+  {
+   "net": "RN_T11",
+   "ident": "RN_T11",
+   "pins": 3
+  },
+  {
+   "net": "RN_T12",
+   "ident": "RN_T12",
+   "pins": 3
+  },
+  {
+   "net": "RN_T13",
+   "ident": "RN_T13",
+   "pins": 3
+  },
+  {
+   "net": "RN_T14",
+   "ident": "RN_T14",
+   "pins": 3
+  },
+  {
+   "net": "RN_T15",
+   "ident": "RN_T15",
+   "pins": 2
+  },
+  {
+   "net": "RN_T2",
+   "ident": "RN_T2",
+   "pins": 3
+  },
+  {
+   "net": "RN_T3",
+   "ident": "RN_T3",
+   "pins": 3
+  },
+  {
+   "net": "RN_T4",
+   "ident": "RN_T4",
+   "pins": 3
+  },
+  {
+   "net": "RN_T5",
+   "ident": "RN_T5",
+   "pins": 3
+  },
+  {
+   "net": "RN_T6",
+   "ident": "RN_T6",
+   "pins": 3
+  },
+  {
+   "net": "RN_T7",
+   "ident": "RN_T7",
+   "pins": 3
+  },
+  {
+   "net": "RN_T8",
+   "ident": "RN_T8",
+   "pins": 3
+  },
+  {
+   "net": "RN_T9",
+   "ident": "RN_T9",
+   "pins": 3
+  },
+  {
+   "net": "RP_T0",
+   "ident": "RP_T0",
+   "pins": 3
+  },
+  {
+   "net": "RP_T1",
+   "ident": "RP_T1",
+   "pins": 3
+  },
+  {
+   "net": "RP_T10",
+   "ident": "RP_T10",
+   "pins": 3
+  },
+  {
+   "net": "RP_T11",
+   "ident": "RP_T11",
+   "pins": 3
+  },
+  {
+   "net": "RP_T12",
+   "ident": "RP_T12",
+   "pins": 3
+  },
+  {
+   "net": "RP_T13",
+   "ident": "RP_T13",
+   "pins": 3
+  },
+  {
+   "net": "RP_T14",
+   "ident": "RP_T14",
+   "pins": 3
+  },
+  {
+   "net": "RP_T15",
+   "ident": "RP_T15",
+   "pins": 2
+  },
+  {
+   "net": "RP_T2",
+   "ident": "RP_T2",
+   "pins": 3
+  },
+  {
+   "net": "RP_T3",
+   "ident": "RP_T3",
+   "pins": 3
+  },
+  {
+   "net": "RP_T4",
+   "ident": "RP_T4",
+   "pins": 3
+  },
+  {
+   "net": "RP_T5",
+   "ident": "RP_T5",
+   "pins": 3
+  },
+  {
+   "net": "RP_T6",
+   "ident": "RP_T6",
+   "pins": 3
+  },
+  {
+   "net": "RP_T7",
+   "ident": "RP_T7",
+   "pins": 3
+  },
+  {
+   "net": "RP_T8",
+   "ident": "RP_T8",
+   "pins": 3
+  },
+  {
+   "net": "RP_T9",
+   "ident": "RP_T9",
+   "pins": 3
+  },
+  {
+   "net": "SET_N12",
+   "ident": "SET_N12",
+   "pins": 3
+  },
+  {
+   "net": "SET_P12",
+   "ident": "SET_P12",
+   "pins": 3
+  },
+  {
+   "net": "SET_REF",
+   "ident": "SET_REF",
+   "pins": 3
+  },
+  {
+   "net": "SE_L",
+   "ident": "SE_L",
+   "pins": 7
+  },
+  {
+   "net": "SE_L_O",
+   "ident": "SE_L_O",
+   "pins": 2
+  },
+  {
+   "net": "SE_R",
+   "ident": "SE_R",
+   "pins": 7
+  },
+  {
+   "net": "SE_R_O",
+   "ident": "SE_R_O",
+   "pins": 2
+  },
+  {
+   "net": "SK1_L",
+   "ident": "SK1_L",
+   "pins": 3
+  },
+  {
+   "net": "SK1_R",
+   "ident": "SK1_R",
+   "pins": 3
+  },
+  {
+   "net": "SK2_L",
+   "ident": "SK2_L",
+   "pins": 3
+  },
+  {
+   "net": "SK2_R",
+   "ident": "SK2_R",
+   "pins": 3
+  },
+  {
+   "net": "SPDIF_AC",
+   "ident": "SPDIF_AC",
+   "pins": 3
+  },
+  {
+   "net": "SPDIF_AMP",
+   "ident": "SPDIF_AMP",
+   "pins": 3
+  },
+  {
+   "net": "SPDIF_COAX",
+   "ident": "SPDIF_COAX",
+   "pins": 2
+  },
+  {
+   "net": "SPDIF_COAX_IN",
+   "ident": "SPDIF_COAX_IN",
+   "pins": 3
+  },
+  {
+   "net": "SPDIF_COAX_N",
+   "ident": "SPDIF_COAX_N",
+   "pins": 2
+  },
+  {
+   "net": "SPDIF_OPT",
+   "ident": "SPDIF_OPT",
+   "pins": 2
+  },
+  {
+   "net": "SPDIF_OPT_IN",
+   "ident": "SPDIF_OPT_IN",
+   "pins": 2
+  },
+  {
+   "net": "SUM_LN",
+   "ident": "SUM_LN",
+   "pins": 19
+  },
+  {
+   "net": "SUM_LP",
+   "ident": "SUM_LP",
+   "pins": 19
+  },
+  {
+   "net": "SUM_RN",
+   "ident": "SUM_RN",
+   "pins": 19
+  },
+  {
+   "net": "SUM_RP",
+   "ident": "SUM_RP",
+   "pins": 19
+  },
+  {
+   "net": "UART_RX",
+   "ident": "UART_RX",
+   "pins": 2
+  },
+  {
+   "net": "UART_TX",
+   "ident": "UART_TX",
+   "pins": 2
+  },
+  {
+   "net": "USB_CC1",
+   "ident": "USB_CC1",
+   "pins": 2
+  },
+  {
+   "net": "USB_CC2",
+   "ident": "USB_CC2",
+   "pins": 2
+  },
+  {
+   "net": "USB_DN",
+   "ident": "USB_DN",
+   "pins": 5
+  },
+  {
+   "net": "USB_DP",
+   "ident": "USB_DP",
+   "pins": 5
+  },
+  {
+   "net": "VBUS",
+   "ident": "VBUS",
+   "pins": 8
+  },
+  {
+   "net": "VCCPLL",
+   "ident": "VCCPLL",
+   "pins": 4
+  },
+  {
+   "net": "VIN",
+   "ident": "VIN",
+   "pins": 18
+  },
+  {
+   "net": "VIN_RAW",
+   "ident": "VIN_RAW",
+   "pins": 2
+  },
+  {
+   "net": "XLR_IN_C",
+   "ident": "XLR_IN_C",
+   "pins": 4
+  },
+  {
+   "net": "XLR_IN_H",
+   "ident": "XLR_IN_H",
+   "pins": 4
+  },
+  {
+   "net": "XLR_L_COLD",
+   "ident": "XLR_L_COLD",
+   "pins": 3
+  },
+  {
+   "net": "XLR_L_HOT",
+   "ident": "XLR_L_HOT",
+   "pins": 3
+  },
+  {
+   "net": "XLR_R_COLD",
+   "ident": "XLR_R_COLD",
+   "pins": 3
+  },
+  {
+   "net": "XLR_R_HOT",
+   "ident": "XLR_R_HOT",
+   "pins": 3
+  },
+  {
+   "net": "XO44",
+   "ident": "XO44",
+   "pins": 2
+  },
+  {
+   "net": "XO48",
+   "ident": "XO48",
+   "pins": 2
+  },
+  {
+   "net": "XU_FB",
+   "ident": "XU_FB",
+   "pins": 3
+  },
+  {
+   "net": "XU_PLL_AVDD",
+   "ident": "XU_PLL_AVDD",
+   "pins": 3
+  },
+  {
+   "net": "XU_QSPI_CLK",
+   "ident": "XU_QSPI_CLK",
+   "pins": 2
+  },
+  {
+   "net": "XU_QSPI_CS",
+   "ident": "XU_QSPI_CS",
+   "pins": 3
+  },
+  {
+   "net": "XU_QSPI_IO0",
+   "ident": "XU_QSPI_IO0",
+   "pins": 2
+  },
+  {
+   "net": "XU_QSPI_IO1",
+   "ident": "XU_QSPI_IO1",
+   "pins": 2
+  },
+  {
+   "net": "XU_QSPI_IO2",
+   "ident": "XU_QSPI_IO2",
+   "pins": 2
+  },
+  {
+   "net": "XU_QSPI_IO3",
+   "ident": "XU_QSPI_IO3",
+   "pins": 2
+  },
+  {
+   "net": "XU_RST_N",
+   "ident": "XU_RST_N",
+   "pins": 4
+  },
+  {
+   "net": "XU_SW",
+   "ident": "XU_SW",
+   "pins": 2
+  },
+  {
+   "net": "XU_TCK",
+   "ident": "XU_TCK",
+   "pins": 2
+  },
+  {
+   "net": "XU_TDI",
+   "ident": "XU_TDI",
+   "pins": 2
+  },
+  {
+   "net": "XU_TDO",
+   "ident": "XU_TDO",
+   "pins": 2
+  },
+  {
+   "net": "XU_TMS",
+   "ident": "XU_TMS",
+   "pins": 2
+  },
+  {
+   "net": "XU_VBUS_SENSE",
+   "ident": "XU_VBUS_SENSE",
+   "pins": 3
+  },
+  {
+   "net": "XU_XIN",
+   "ident": "XU_XIN",
+   "pins": 4
+  },
+  {
+   "net": "XU_XOUT",
+   "ident": "XU_XOUT",
+   "pins": 3
+  },
+  {
+   "net": "XU_XTAL",
+   "ident": "XU_XTAL",
+   "pins": 3
+  }
+ ],
+ "name": "fpga_dac",
+ "source": "fpga_dac.kicad_sch",
+ "generated": "2026-12-17T19:10:45"
+}

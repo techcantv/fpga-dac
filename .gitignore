@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+builds/
+hardware/fpga_dac/studio/
+hardware/fpga_dac/work/
+*.kicad_prl
+*-backups/
+
+# compiled test benches: iverilog writes the full paths of the sources into them
+*.vvp

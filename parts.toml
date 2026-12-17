@@ -1,0 +1,261 @@
+# Part decisions for FPGA DAC that no catalogue knows (npi.parts.product_parts). Keys: value (as in the BOM) or
+# lcsc. Fields: lcsc, mpn, manufacturer, height_mm, model (STEP/WRL path), dnp = true, hand_solder = "why",
+# alternates = ["C...", ...], waive = ["rule-id", ...], note.
+# Prices, stock and basic/extended status come from `python3 -m npi.parts get C...` (checked 2026-12-14).
+
+# ---------------------------------------------------------------- the conversion
+[[part]]
+value = "iCE40UP5K-SG48I"
+mpn = "ICE40UP5K-SG48I"
+manufacturer = "Lattice"
+hand_solder = "consigned: JLCPCB lists it (C2678152) with 0 stock; buy from Digi-Key/Mouser and solder by hot air (QFN-48, 0.5 mm) or send it as a consigned part"
+note = "Chosen over the ECP5: 5280 LUTs, 8 DSP MACs and 1 Mbit SPRAM fit interpolation + 5th-order modulator + S/PDIF FIFO, QFN-48 routes on 4 layers. The in-stock ECP5-25F (C1550762) is caBGA-256 and KiCad has no symbol for it."
+
+[[part]]
+value = "74LVC574"
+note = "Reclocking flip-flops and FIR delay line, one per channel, on +3V3_REF only. Upgrade path: 74AUC/NC7SZ74 singles."
+
+[[part]]
+value = "74LVC163"
+note = "MCLK/8 divider (Q2) on +3V3_CLK. Stock 119 at check time: fine for 10 boards, line up an alternate before 100."
+
+[[part]]
+value = "45.1584MHz"
+height_mm = 1.0
+note = "SCTF SX3M CMOS XO, 3225. Placeholder for a low-phase-noise part (Crystek CCHD-575 / NDK NZ2520SDA class) once JLCPCB stocks one."
+
+[[part]]
+value = "49.152MHz"
+height_mm = 1.0
+note = "SCTF SX3M CMOS XO, 3225 (same family as the 45.1584 MHz one)."
+
+[[part]]
+value = "OPA1612"
+note = "Two per channel: difference amp + Sallen-Key, then the balanced buffer / inverter."
+
+[[part]]
+value = "1.5nF C0G"
+note = "Audio-path filter capacitor: must stay C0G/NP0 (X7R distorts)."
+
+[[part]]
+value = "3.3nF C0G"
+note = "Audio-path filter capacitor: must stay C0G/NP0."
+
+# ---------------------------------------------------------------- power
+[[part]]
+value = "B1215S-2WR3"
+height_mm = 10.0
+note = "Isolated 12 V -> 15 V, 2 W SIP-4 (pinout 1 -Vin, 2 +Vin, 3 0V, 4 +Vout). Two of them make +-15 V raw. Footprint: Murata MEE3S (same pins; the module body is 19.5 x 7 mm, longer than the footprint's outline)."
+
+[[part]]
+value = "K7805-1000R3"
+height_mm = 10.2
+power_w = 0.4      # switching module, not an LDO: 5 V x 0.5 A x (1/0.87 - 1); the thermal step's LDO estimate gave 3.5 W
+note = "R-78E-compatible 5 V / 1 A switching module (pins 1 IN, 2 GND, 3 OUT)."
+
+[[part]]
+value = "LP5907-1.2"
+power_w = 0.05     # iCE40UP5K core ~20 mA at 49 MHz: (3.3 - 1.2) V x 0.02 A; the 0.63 W estimate assumed 0.3 A
+
+[[part]]
+value = "W25Q32JV"
+note = "Two: the FPGA's configuration flash (U9) and the XU316's QSPI boot flash (U30, 3.3 V VDDIOL domain). The -IQ part ships with quad enable set, which the XU316's QSPI boot (Quad I/O read 0xEB at power-up) needs."
+
+[[part]]
+value = "LT3045"
+note = "+12VA (from +15 V raw) and +3V3_REF (from +5 V). Vout = 100 uA x Rset."
+
+[[part]]
+value = "LT3094"
+note = "-12VA from -15 V raw. EN/UV tied to IN (-15 V): the datasheet's bipolar enable; check before ordering."
+
+[[part]]
+value = "100uF"
+height_mm = 5.4
+
+# ---------------------------------------------------------------- connectors and electromechanics
+[[part]]
+value = "NC3MAH-0"
+mpn = "NC3MAH-0"
+manufacturer = "Neutrik"
+height_mm = 21.0
+hand_solder = "through-hole XLR, not stocked by JLCPCB: buy from Neutrik distributors"
+
+[[part]]
+value = "12V DC"
+height_mm = 11.0
+hand_solder = "through-hole barrel jack"
+
+[[part]]
+value = "XSYS2"
+mpn = "HX PZ1.27-2x5P TP"
+manufacturer = "hanxia"
+height_mm = 4.0
+note = "XMOS JTAG-only xSYS2 header (XU316 datasheet F.3), 2x5 1.27 mm SMD: 1 VREF = +1V8, 2 TMS, 4 TCK, 6 TDO, 8 TDI, 10 RST_N, odd pins GND. The XU316's JTAG is in its 1.8 V domain: use a 1.8 V XTAG4 only."
+
+# ---------------------------------------------------------------- headphones, microphones, phantom (sheet phones_mics)
+[[part]]
+value = "TPA6120A2"
+lcsc = "C70439"
+mpn = "TPA6120A2DWPR"
+manufacturer = "Texas Instruments"
+height_mm = 2.65
+power_w = 1.2      # 24 V x 26 mA quiescent + full-scale sine into 32 ohm through 22R (worst case)
+note = "Headphone amp on +-12VA, non-inverting gain 1.30 (Rf 1k, Ri 3.3k, Rs 47R, Ro 22R; datasheet figure 14 and section 10.2.1.2.1). DWP PowerPAD land pattern from the datasheet's example board layout (gen_audio_io.py), thermal pad to ground."
+
+[[part]]
+value = "INA217"
+lcsc = "C1849416"
+mpn = "INA217AIDWR"
+manufacturer = "Texas Instruments"
+power_w = 0.24
+note = "Microphone preamp on +-12VA as the datasheet's figure 16: 6.81k phantom feeds, 47 uF 63 V coupling, 1N4148 clamps to the rails, 2.2k bias resistors. Gain 20 dB (RG 1.1k), +20 dB switch (110R in parallel), +40 dB switch (10R in parallel)."
+
+[[part]]
+value = "PCM1863"
+lcsc = "C529569"
+mpn = "PCM1863DBTR"
+manufacturer = "Texas Instruments"
+note = "Recording ADC, I2C-controlled (MD0 low, address pin low) by the XU316, I2S slave to the XU316's BCLK / LRCK, SCKI = MCLK/2. Same pinout as the PCM1862 (KiCad symbol Audio:PCM1862DBT). AVDD on its own LP5907 (+3V3_ADC)."
+
+[[part]]
+value = "LM3478"
+lcsc = "C115907"
+mpn = "LM3478MAX/NOPB"
+manufacturer = "Texas Instruments"
+note = "48 V phantom boost from VIN: 400 kHz (39k), 100 uH, AS2324 100 V FET, SS110, RSEN 0.27R, Vout 49.0 V (470k / 12.4k), compensation 4.7k + 22 nF as the datasheet's figure 27. Switched off by cutting its input (AO3401A), off by default."
+
+[[part]]
+value = "NCJ6FI-H"
+lcsc = "C368484"
+mpn = "NCJ6FI-H"
+manufacturer = "Neutrik"
+height_mm = 30.0
+note = "XLR / 6.35 mm combo for the studio microphone, front edge (J13). Land pattern drawn from docs/datasheets/ncj6fi-h.pdf (gen_audio_io.py), cross-checked against KiCad's NCJ6FI-H footprint. Phantom power also reaches the 6.35 mm T / R contacts: switch it off before plugging a line or instrument cable."
+
+[[part]]
+value = "NMJ6HCD2"
+lcsc = "C368502"
+mpn = "NMJ6HCD2"
+manufacturer = "Neutrik"
+height_mm = 15.7
+note = "6.35 mm stereo headphone jack, front edge (J11). Land pattern from docs/datasheets/nmj6hcd2.pdf; normalling contacts unused."
+
+[[part]]
+value = "SJ-43514"
+lcsc = "C20182909"
+mpn = "SJ-43514"
+manufacturer = "Same Sky (CUI)"
+height_mm = 5.0
+note = "3.5 mm 4-pole headset jack, CTIA (tip L, ring 1 R, ring 2 ground, sleeve mic), front edge (J12). Land pattern from docs/datasheets/sj-43514.pdf. A 3-pole headphone plug grounds the mic contact: plain headphones work."
+
+[[part]]
+value = "MSK12C02"
+lcsc = "C431540"
+mpn = "MSK12C02"
+manufacturer = "Shou Han"
+note = "Side-actuated SPDT slide switches on the front edge: GAIN +20 dB (SW4), GAIN +40 dB (SW5), PHANTOM 48 V (SW6, signal level only: it switches a FET). KiCad's own Shouhan MSK12C02 land pattern (no datasheet in docs/datasheets)."
+
+[[part]]
+value = "100uH"
+lcsc = "C5291806"
+mpn = "CKCS4018-100uH/M"
+manufacturer = "CENKER"
+note = "Phantom boost inductor: 0.4 A saturation against 0.21 A peak."
+
+[[part]]
+value = "47uF 63V"
+lcsc = "C48971005"
+mpn = "RV63V47M6X8"
+height_mm = 7.7
+note = "Microphone input coupling (+ toward the jack, as the INA217 datasheet's figure 16: the jack side never goes below the preamp side) and the phantom filter."
+
+[[part]]
+value = "6.81k 0.1%"
+lcsc = "C861538"
+mpn = "RT0603BRD076K81L"
+manufacturer = "YAGEO"
+note = "Phantom feed resistors, thin film 0.1 % (matched for the input's common-mode rejection)."
+
+# ---------------------------------------------------------------- USB bridge (XMOS XU316 on the board)
+[[part]]
+value = "XU316-1024-QF60B"
+lcsc = "C6617472"
+mpn = "XU316-1024-QF60B-C24"
+manufacturer = "XMOS"
+height_mm = 0.9
+power_w = 0.35     # 0.9 V x 300 mA typical + IO (datasheet 14.6, budgetary)
+note = "USB Audio Class 2 bridge: USB 2.0 HS in, I2S out (master, from the FPGA's MCLK/2 on X1D00), FS44 / MUTE status to the FPGA. QFN-60 7x7 mm 0.4 mm with four VDD paddles bridged to their VDD pins and a GND paddle with 12 vias: hardware/gen_xu316.py writes the symbol and land pattern from docs/datasheets/xu316-1024-qf60b.pdf. MSL 3: bake if the bag was open more than 168 h. Needs firmware (XMOS lib_xua, xflash over the xSYS2 header)."
+
+[[part]]
+value = "TLV62569"
+lcsc = "C141836"
+mpn = "TLV62569DBVR"
+manufacturer = "Texas Instruments"
+power_w = 0.05     # 0.9 V x 0.3 A typical at ~85 %
+note = "XU316 VDD + PLL_AVDD 0.9 V from +5 V, 2 A (the datasheet's G.1 asks for a 1 A capable core supply). Vout = 0.6 V x (1 + 10k / 20k)."
+
+[[part]]
+value = "LP5907-1.8"
+lcsc = "C23380872"
+mpn = "LP5907MFX-1.8"
+manufacturer = "TECH PUBLIC"
+power_w = 0.075    # (3.3 - 1.8) V x 50 mA
+note = "XU316 VDDIOB18 + USB_VDD18 from +3V3 (so 1.8 V never leads the 3.3 V IO)."
+
+[[part]]
+value = "24MHz"
+lcsc = "C70590"
+mpn = "X322524MOB4SI"
+manufacturer = "YXC"
+height_mm = 0.8
+note = "XU316 crystal: 24 MHz, 12 pF load, ESR 50 ohm (datasheet figure 11 asks <= 60 ohm, 12 pF): Rd 680R, Rf 1M, 22 pF + 22 pF as figure 11."
+
+[[part]]
+value = "2.2uH"
+lcsc = "C135262"
+mpn = "SMNR4020-2.2UH"
+manufacturer = "SXN"
+height_mm = 2.0
+note = "0.9 V buck inductor, 3.4 A saturation, 4x4 mm (KiCad land pattern: Changjiang FNR4020S, same size)."
+
+[[part]]
+value = "GZ1608D601"
+lcsc = "C1002"
+mpn = "GZ1608D601TF"
+manufacturer = "Sunlord"
+note = "XU316 PLL_AVDD filter: 600 ohm at 100 MHz, as the datasheet's section 13 (BKH1005LM601 class) + 1 uF."
+
+[[part]]
+value = "PROG"
+height_mm = 8.5
+hand_solder = "through-hole 2x5 header: iceprog / FTDI SPI programming and UART"
+
+[[part]]
+value = "RCJ-043"
+mpn = "RCJ-043"
+manufacturer = "Same Sky (CUI)"
+height_mm = 13.0
+alternates = ["C22359751"]
+note = "RCA out L (J7) and R (J10), white. The red RCJ-042 (C22359751 / C4991949) is the intended right-channel part but has 0 stock: same footprint, swap when it is back. Land pattern and 3D model from docs/datasheets/rcj-04.pdf: hardware/lib/fpga_dac.pretty/RCA_SameSky_RCJ-04x_Horizontal, gen_models.py."
+
+[[part]]
+value = "RCJ-041"
+mpn = "RCJ-041"
+manufacturer = "Same Sky (CUI)"
+height_mm = 13.0
+alternates = ["C4992210"]
+note = "S/PDIF coax input (J5), black: the orange RCJ-047 (C4992210) has 0 stock. Same footprint as the outputs."
+
+[[part]]
+value = "TORX1353"
+mpn = "TORX1353(F)"
+manufacturer = "Toshiba"
+height_mm = 9.6
+hand_solder = "Toslink receiver, through-hole on the rear edge: JLCPCB / LCSC stock none (TORX1353 C17452741, TORX173, Cliff FCR684205R/206R/208R, PLR135, DLR1150 all 0); buy from Digi-Key / Mouser"
+note = "Land pattern: KiCad OptoDevice:Toshiba_TORX170_TORX173_TORX193_TORX194. Wired 1 VOUT, 2 GND, 3 VCC (3.3 V through 10R + 10uF), 4 NC, 5/6 support pins to GND: check the chosen receiver's pin 4 and supply range against its datasheet before ordering. 3D: hardware/gen_models.py box."
+
+[[part]]
+value = "G6K-2F-Y 12V"
+height_mm = 5.2
+note = "Mute relays: NC contact shorts the jack to ground, NO contact connects the output stage."

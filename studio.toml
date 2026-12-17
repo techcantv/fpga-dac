@@ -1,0 +1,773 @@
+# Product Studio config for FPGA DAC (made by product_studio.py --init product on 2026-12-14; every key: README.md).
+# The circuit is code (hardware/gen_sch.py), the board is code (hardware/gen_pcb.py); both build on the shared
+# npi package in ~/.local/share/product-studio. Open the dashboard from the hub, or:
+#     python3 ~/.local/share/product-studio/product_studio.py studio.toml
+
+[project]
+name = "FPGA DAC"
+subtitle = "rev {product.rev} · A high-end stereo audio DAC where the conversion is done…"
+
+[product]
+rev = "A"                       # board revision
+version = "1"                   # product version
+phase = "concept"               # concept | proto | evt | dvt | pvt | production
+quantities = [1, 10, 100]       # what DFA and cost evaluate; the first is the prototype run
+fab = "jlcpcb-4l"               # PCB manufacturer profile (profiles/): 4 layers, GND plane on In1 (gen_pcb.py LAYERS).
+                                # Two layers: "jlcpcb-2l" here, profile below and LAYERS = 2 in hardware/gen_pcb.py
+assembly = "jlcpcb"
+mech = "fdm"
+parts = "parts.toml"
+requirements = "requirements.toml"
+# release_gate = "warn"         # warn (default): release, but mark it | strict: refuse unmet requirements / phase concept
+
+# [profile]                     # the day-one profile: in phase concept only these steps (ids or kinds) gate the order
+# gating = ["schematic", "pcb", "drc", "dfm", "dfa", "cost", "fab", "release"]   # the default; "all" = every step
+#                               # the others run and report, their failure blocks nothing, their tabs go to "More"
+
+[board]                         # the outline (hardware/gen_pcb.py reads it; README: Board recipes)
+recipe = "rect"                 # rect | pi_hat | feather | qwiic | dip: a form factor's outline, holes and headers
+size = [160, 120]               # mm, rect and dip only (the other recipes have their own); 120 deep since the
+                                # headphone / microphone front panel (was 100)
+holes = 3.5                     # rect: the H parts go 3.5 mm in from each corner (0: no holes)
+# refs = { gpio = "J3" }        # which part fills a recipe slot, when its footprint does not say
+
+[placement]                     # the floorplan: pins for what must be somewhere, the optimizer for the rest
+mode = "optimize"               # "bands": placement_groups.json in bands instead
+keepouts = [[39.5, 49.5, 52.5, 62.5],   # a ring around the FPGA (U8, pinned at 46, 56) for its QFN escapes
+            [144.3, 49.6, 152.3, 70.0], # the B1215S bodies (19.5 mm, longer than the MEE3S footprint's courtyard)
+            [144.3, 71.6, 152.3, 92.0],
+            [22.8, 14.9, 25.2, 20.3]]   # the USB D+/D- corridor from U10 down to U29 pins 28 / 29: no parts
+hot_loops = [["C107", "U31", "L1"],  # the XU316's 0.9 V buck: input cap, TLV62569, inductor
+             ["C140", "Q4", "D18"]]  # the 48 V phantom boost: switch, diode, output cap
+# the XU316 boot flash's and xSYS2 header's 100 nF
+decouple = { C105 = "U30", C106 = "J4", C95 = "U29", C44 = "U13", C45 = "X1", C47 = "U14", C48 = "X2" }
+# decouple = { C2 = "U1" }           # this cap at that IC's pins (two-pad C* caps on a rail do it by themselves)
+# same_orientation = ["D*", "LED*"]  # the default: polarized parts of one footprint all turned one way
+
+[placement.pins]                # footprint origin, mm from the board's top-left corner; rot in degrees
+# rear panel (top edge, y = 0), left to right: power, USB, S/PDIF in | RCA out, XLR L, XLR R
+J1 = { x = 14, y = 15, rot = 270 }   # 12 V DC barrel, opening on the rear edge
+J3 = { x = 26, y = 4, rot = 180 }    # USB-C, opening on the rear edge
+# USB bridge on the board: the XMOS XU316 (U29) right behind the USB-C, turned so its USB pins (28 / 29) face J3 and
+# the D+/D- pair through U10 stays short; crystal, QSPI flash and its 0.9 / 1.8 V regulators gather round it
+U29 = { x = 26, y = 24.4, rot = 180 }
+# USBLC6 in the D+/D- path between J3's pads (y 8) and the XU316's (y 21). At rot 90 its D+ pads (6, 1) form the
+# column at x - 0.95 and its D- pads (4, 3) the column at x + 0.95: x = 23.05 puts the D- column at 24.0, straight
+# above U29 pin 28, and D+ jogs from 22.1 to pin 29 (23.6) on the outside, where nothing else escapes (pin 30's
+# 3.3 V goes left to C99). With D- jogging instead, it had to cross the escapes of pins 27 / 26 (+0V9, +1V8)
+U10 = { x = 24.55, y = 12.6, rot = 90 }
+Y1 = { x = 35.7, y = 17.8, rot = 0 }    # 24 MHz crystal at XIN / XOUT (pins 16 / 15, the top-right corner here)
+R144 = { x = 33.0, y = 22.0, rot = 0 }  # Rf 1M, XIN - XOUT
+U30 = { x = 31.5, y = 34.5, rot = 90 }  # QSPI boot flash below the QSPI pins (1-5, 59, 60: the bottom-right corner)
+# its 100 nF / 1 uF capacitors, rail pad toward the chip, on the sides with the fewest signals (rot 180 = pad 1
+# right, 270 = pad 1 up, 90 = pad 1 down): the USB pair (top, x 23.6-24.0), JTAG (top), I2S (right), QSPI
+# (bottom-right) keep their way out. Pins after the 180 turn: left x 22.6, right 29.4, top y 21.0, bottom 27.8
+# (2.7 mm pitch: the placer keeps 0.6 mm round each courtyard). C88-C90, the other three 0.9 V 100 nF, and the
+# 10 uF bulk capacitors go where the optimizer puts them
+C93 = { x = 19.1, y = 21.7, rot = 180 }    # +1V8  USB_VDD18 (pin 31)
+C83 = { x = 19.1, y = 24.4, rot = 180 }    # +0V9  VDD 34
+C97 = { x = 19.1, y = 27.1, rot = 180 }    # +3V3  VDDIOR 38
+C84 = { x = 19.1, y = 29.8, rot = 180 }    # +0V9  VDD 42
+C86 = { x = 19.1, y = 32.5, rot = 180 }    # +0V9
+C85 = { x = 22.6, y = 31.3, rot = 270 }    # +0V9  VDD 49
+C98 = { x = 25.3, y = 31.3, rot = 270 }    # +3V3  VDDIOT 52 (VDD 57 is served through the bottom paddle)
+# C99 / C94 leave a 3.4 mm corridor for D+/D- (U10's D- pad is at x 25.75, U29's at 24.0: it cuts left across)
+C99 = { x = 20.7, y = 17.5, rot = 90 }     # +3V3  USB_VDD33 30
+C94 = { x = 26.0, y = 17.5, rot = 90 }     # +1V8  VDDIOB18 26
+C92 = { x = 28.7, y = 17.5, rot = 90 }     # PLL_AVDD 22: 1 uF after the ferrite
+C87 = { x = 31.4, y = 17.5, rot = 90 }     # +0V9  VDD 19
+FB1 = { x = 29.5, y = 14.0, rot = 0 }      # PLL_AVDD ferrite, 0.9 V in on the left
+C100 = { x = 32.9, y = 25.3, rot = 0 }     # +3V3  VDDIOL 8, between the I2S and QSPI escapes
+# the other three 0.9 V 100 nF, below the chip with the rest of VDD's (left free, the optimizer dropped C89 into the
+# D+/D- corridor and D+ could not route)
+C88 = { x = 19.1, y = 35.2, rot = 180 }    # +0V9
+C89 = { x = 22.6, y = 35.5, rot = 270 }    # +0V9
+C90 = { x = 25.3, y = 35.5, rot = 270 }    # +0V9
+# its regulators on the left, between the barrel jack and the FPGA's supply: 1.8 V LDO with its capacitors, then the
+# 0.9 V buck (input cap, switch, inductor, output cap in one tight loop)
+U32 = { x = 13.5, y = 22.0, rot = 0 }      # LP5907-1.8
+C109 = { x = 9.5, y = 22.0, rot = 90 }     # its 1 uF input
+C96 = { x = 13.5, y = 26.0, rot = 0 }      # its 10 uF output (also the 1.8 V bulk)
+U31 = { x = 14.0, y = 38.0, rot = 0 }      # TLV62569 0.9 V buck
+C107 = { x = 9.5, y = 38.0, rot = 90 }     # its 10 uF input
+L1 = { x = 14.0, y = 43.5, rot = 0 }       # 2.2 uH
+C108 = { x = 19.0, y = 43.5, rot = 90 }    # its 22 uF output
+J5 = { x = 39, y = 0.5, rot = 0 }    # S/PDIF coax: RCJ-041 RCA jack, housing front 0.5 mm in from the rear edge
+J6 = { x = 50, y = 10.4, rot = 0 }   # Toslink receiver (TORX17x land pattern), optical port on the rear edge
+J7 = { x = 68, y = 0.5, rot = 0 }    # RCA out L: RCJ-043 (the sleeves stick out 9.4 mm through the panel)
+J10 = { x = 80, y = 0.5, rot = 0 }   # RCA out R: RCJ-043
+J8 = { x = 106, y = 20.6, rot = 180 }  # XLR left, mating face on the rear edge
+J9 = { x = 136, y = 20.6, rot = 180 }  # XLR right
+# output stage right behind the jacks: mute relays, then the op-amps (L: U19 U20, R: U21 U22)
+K1 = { x = 80, y = 30, rot = 0 }     # RCA mute
+K2 = { x = 104, y = 31, rot = 0 }    # XLR L mute
+K3 = { x = 130, y = 31, rot = 0 }    # XLR R mute
+U25 = { x = 90, y = 43, rot = 0 }   # OPA1612 L: difference amp + Sallen-Key
+U26 = { x = 102, y = 43, rot = 0 }  # OPA1612 L: balanced buffer / inverter
+U27 = { x = 129, y = 43, rot = 0 }  # OPA1612 R
+U28 = { x = 117, y = 43, rot = 0 }  # OPA1612 R
+# the 16-tap reclock / FIR flip-flops (4 x 74LVC574 per channel) right under their channel's summing amp, the MCLK/8
+# divider, the oscillators and the reference LDO between the two channels
+# DAC core rev B (17 Dec, owner: the summing nodes wandered 75-80 mm through the flip-flops): per channel the four
+# 74LVC574 in a 2x2 grid with their Q pins facing a central channel; each tap resistor sits at its Q pin (two
+# staggered columns per chip, tap pad toward the chip) and the summing bus runs straight down the middle. The shift
+# chain runs round the grid (TL -> TR -> BR -> BL) so no chain hop crosses the summing channel diagonally
+U17 = { x = 75, y = 54, rot = 0 }
+R50 = { x = 81, y = 48.575, rot = 0 }
+R51 = { x = 84.65, y = 50.125, rot = 0 }
+R52 = { x = 81, y = 51.675, rot = 0 }
+R53 = { x = 84.65, y = 53.225, rot = 0 }
+R67 = { x = 81, y = 54.775, rot = 0 }
+R68 = { x = 84.65, y = 56.325, rot = 0 }
+R69 = { x = 81, y = 57.875, rot = 0 }
+R70 = { x = 84.65, y = 59.425, rot = 0 }
+U18 = { x = 98.4, y = 54, rot = 180 }
+R74 = { x = 92.4, y = 48.575, rot = 180 }
+R73 = { x = 88.75, y = 50.125, rot = 180 }
+R72 = { x = 92.4, y = 51.675, rot = 180 }
+R71 = { x = 88.75, y = 53.225, rot = 180 }
+R57 = { x = 92.4, y = 54.775, rot = 180 }
+R56 = { x = 88.75, y = 56.325, rot = 180 }
+R55 = { x = 92.4, y = 57.875, rot = 180 }
+R54 = { x = 88.75, y = 59.425, rot = 180 }
+U20 = { x = 75, y = 67, rot = 0 }
+R62 = { x = 81, y = 61.575, rot = 0 }
+R63 = { x = 84.65, y = 63.125, rot = 0 }
+R64 = { x = 81, y = 64.675, rot = 0 }
+R65 = { x = 84.65, y = 66.225, rot = 0 }
+R79 = { x = 81, y = 67.775, rot = 0 }
+R80 = { x = 84.65, y = 69.325, rot = 0 }
+R81 = { x = 81, y = 70.875, rot = 0 }
+R82 = { x = 84.65, y = 72.425, rot = 0 }
+U19 = { x = 98.4, y = 67, rot = 180 }
+R78 = { x = 92.4, y = 61.575, rot = 180 }
+R77 = { x = 88.75, y = 63.125, rot = 180 }
+R76 = { x = 92.4, y = 64.675, rot = 180 }
+R75 = { x = 88.75, y = 66.225, rot = 180 }
+R61 = { x = 92.4, y = 67.775, rot = 180 }
+R60 = { x = 88.75, y = 69.325, rot = 180 }
+R59 = { x = 92.4, y = 70.875, rot = 180 }
+R58 = { x = 88.75, y = 72.425, rot = 180 }
+U21 = { x = 114.5, y = 54, rot = 0 }
+R84 = { x = 120.5, y = 48.575, rot = 0 }
+R85 = { x = 124.15, y = 50.125, rot = 0 }
+R86 = { x = 120.5, y = 51.675, rot = 0 }
+R87 = { x = 124.15, y = 53.225, rot = 0 }
+R101 = { x = 120.5, y = 54.775, rot = 0 }
+R102 = { x = 124.15, y = 56.325, rot = 0 }
+R103 = { x = 120.5, y = 57.875, rot = 0 }
+R104 = { x = 124.15, y = 59.425, rot = 0 }
+U22 = { x = 137.9, y = 54, rot = 180 }
+R108 = { x = 131.9, y = 48.575, rot = 180 }
+R107 = { x = 128.25, y = 50.125, rot = 180 }
+R106 = { x = 131.9, y = 51.675, rot = 180 }
+R105 = { x = 128.25, y = 53.225, rot = 180 }
+R91 = { x = 131.9, y = 54.775, rot = 180 }
+R90 = { x = 128.25, y = 56.325, rot = 180 }
+R89 = { x = 131.9, y = 57.875, rot = 180 }
+R88 = { x = 128.25, y = 59.425, rot = 180 }
+U24 = { x = 114.5, y = 67, rot = 0 }
+R96 = { x = 120.5, y = 61.575, rot = 0 }
+R97 = { x = 124.15, y = 63.125, rot = 0 }
+R98 = { x = 120.5, y = 64.675, rot = 0 }
+R99 = { x = 124.15, y = 66.225, rot = 0 }
+R113 = { x = 120.5, y = 67.775, rot = 0 }
+R114 = { x = 124.15, y = 69.325, rot = 0 }
+R115 = { x = 120.5, y = 70.875, rot = 0 }
+R116 = { x = 124.15, y = 72.425, rot = 0 }
+U23 = { x = 137.9, y = 67, rot = 180 }
+R112 = { x = 131.9, y = 61.575, rot = 180 }
+R111 = { x = 128.25, y = 63.125, rot = 180 }
+R110 = { x = 131.9, y = 64.675, rot = 180 }
+R109 = { x = 128.25, y = 66.225, rot = 180 }
+R95 = { x = 131.9, y = 67.775, rot = 180 }
+R94 = { x = 128.25, y = 69.325, rot = 180 }
+R93 = { x = 131.9, y = 70.875, rot = 180 }
+R92 = { x = 128.25, y = 72.425, rot = 180 }
+# each flip-flop's 100 nF right at its VCC pin 20 (top-right of a rot-0 chip, bottom-left of a rot-180 one),
+# just outside the body and clear of the tap-resistor columns (SI: they had landed 11-19 mm away)
+C51 = { x = 77, y = 48.8, rot = 0 }
+C52 = { x = 96.4, y = 59.2, rot = 0 }
+C53 = { x = 96.4, y = 72.2, rot = 0 }
+C54 = { x = 77, y = 61.8, rot = 0 }
+C56 = { x = 116.5, y = 48.8, rot = 0 }
+C57 = { x = 135.9, y = 59.2, rot = 0 }
+C58 = { x = 135.9, y = 72.2, rot = 0 }
+C59 = { x = 116.5, y = 61.8, rot = 0 }
+U6 = { x = 106.5, y = 50, rot = 0 }    # LT3045 +3V3_REF (the flops' supply)
+U16 = { x = 106.5, y = 61, rot = 90 }   # 74LVC163 MCLK/8
+U15 = { x = 106.5, y = 69, rot = 0 }   # 74LVC1G32 MCLK
+X1 = { x = 103, y = 75, rot = 0 }    # 45.1584 MHz
+X2 = { x = 111, y = 75, rot = 0 }    # 49.152 MHz
+# analog supply beside the op-amps: LT3045 / LT3094, then the isolated modules on the right edge
+U1 = { x = 140, y = 44, rot = 0 }    # LT3045 +12VA
+U2 = { x = 140, y = 79, rot = 0 }    # LT3094 -12VA
+PS1 = { x = 146, y = 56, rot = 0 }   # isolated 12 -> 15 V module (+15 V raw)
+PS2 = { x = 146, y = 78, rot = 0 }   # isolated 12 -> 15 V module (-15 V raw)
+# the logic 3.3 V regulator beside the FPGA (only rail nets: the optimizer has nothing to pull it by)
+U4 = { x = 40, y = 30, rot = 0 }     # AMS1117-3.3
+# programming / UART header at the left edge: through-hole, it must not sit in the FPGA's escape area
+J2 = { x = 5, y = 62, rot = 0 }
+FID1 = { x = 4, y = 30 }             # fiducials, opposite corners
+FID2 = { x = 134, y = 116 }
+U8 = { x = 46, y = 56, rot = 0 }     # FPGA, centre of the digital area, with the keepout ring above
+# front panel (bottom edge, y = 120), left to right: microphone (XLR / 6.35 mm combo, its two gain switches and the
+# phantom switch), headphones (3.5 mm headset jack, 6.35 mm jack), the three buttons. Jack footprints have their
+# origin on the jack axis at the edge (the TRRS 2.9 mm behind it, its datasheet's PCB edge); the slide switches'
+# sliders stick out 1.4 mm past the edge into the panel
+J13 = { x = 22.5, y = 120, rot = 0 }  # NCJ6FI-H combo: studio microphone
+SW4 = { x = 42.0, y = 118.2, rot = 0 } # GAIN +20 dB
+SW5 = { x = 52.2, y = 118.2, rot = 0 } # GAIN +40 dB
+SW6 = { x = 62.4, y = 118.2, rot = 0 } # PHANTOM 48 V (off: slider away from "48V")
+J12 = { x = 74, y = 117.1, rot = 0 }   # SJ-43514 3.5 mm headset (CTIA)
+J11 = { x = 90, y = 120, rot = 0 }     # NMJ6HCD2 6.35 mm headphones
+SW1 = { x = 106, y = 115 }           # input select
+SW2 = { x = 115, y = 115 }           # volume up
+SW3 = { x = 124, y = 115 }           # volume down
+# behind them: the headphone amp between its two jacks and the line outputs' SE_L / SE_R; the mic preamp right
+# behind the combo jack and the ADC beside it (front-left, away from the flip-flops, the FPGA and the 0.9 V buck);
+# the 48 V boost in the front-right corner, as far from the preamp as the board allows
+U33 = { x = 84, y = 87, rot = 0 }    # TPA6120A2
+U34 = { x = 44, y = 104, rot = 0 }   # INA217, right behind its gain switches: the RG loop stays short
+U35 = { x = 58, y = 102, rot = 0 }   # PCM1863, between the preamp and the headset jack
+U37 = { x = 138, y = 104, rot = 0 }  # LM3478 and its power stage, tight (hot loop Q4 - D18 - C140)
+L2 = { x = 147, y = 99, rot = 0 }
+Q4 = { x = 147, y = 104.5, rot = 0 }
+D18 = { x = 147, y = 109.5, rot = 0 }
+C140 = { x = 153, y = 104.5, rot = 90 }
+
+[vars]
+py = "{kicad_python}"           # a Python that imports pcbnew (/usr/bin/python3, KiCad's on Windows, the app itself)
+hw = "{root}/hardware"
+out = "{build}"                 # the generators write where PRODUCT_STUDIO_BUILD points (the engine exports it)
+pcb = "{out}/fpga_dac.kicad_pcb"
+sch = "{out}/fpga_dac.kicad_sch"
+bom = "{out}/bom.csv"
+
+[builds]
+default = "{root}/hardware/fpga_dac"
+dir = "{root}/builds"
+seed = ["fpga_dac.kicad_pro"]
+
+[[steps]]
+id = "schematic"
+title = "Schematic"
+what = "gen_sch.py -> sheets, netlist parity, ERC, BOM"
+cmd = ["{py}", "-m", "npi.sch.check", "{hw}/gen_sch.py"]
+env = { PYTHONPATH = "{studio_home}" }
+inputs = ["{hw}/gen_sch.py", "{hw}/sch_lib.py", "{studio_home}/npi/sch/*.py"]
+outputs = ["{sch}", "{bom}", "{out}/placement_groups.json"]
+summary_regex = { parts = 'netlist: (\d+) components', nets = 'components, (\d+) nets', mismatches = 'mismatches: (.+)', erc = 'ERC: (\d+) violations' }
+ok_when = ["erc == 0", "mismatches == none"]
+
+[[steps]]
+id = "pinmap"
+title = "Pin map"
+what = "npi.fw.pinmap -> fw/pinmap.h, pinmap.json (+ .ioc / .overlay once the board has an MCU)"
+cmd = ["{py}", "-m", "npi.fw.pinmap", "--sch", "{sch}", "--out", "{root}/fw", "--name", "fpga_dac"]
+env = { PYTHONPATH = "{studio_home}" }
+inputs = ["{out}/*.kicad_sch", "{studio_home}/npi/fw/pinmap.py"]
+outputs = ["{root}/fw/pinmap.h", "{root}/fw/pinmap.json"]
+summary_regex = { signals = '(\d+) signal pins', nets = '(\d+) nets' }
+
+[[steps]]
+id = "pcb"
+title = "Place & route"
+what = "gen_pcb.py -> 4-layer board (GND plane on In1), placement, pcbroute, GND pours, DRC"
+cmd = ["{py}", "{hw}/gen_pcb.py", "--work", "{out}/work"]
+env = { PYTHONPATH = "{studio_home}" }
+route_events = "{out}/work/route_events.jsonl"   # the Router tab's live view (exported as PCB_ROUTE_EVENTS)
+inputs = ["{hw}/gen_pcb.py", "{root}/studio.toml", "{out}/*.kicad_sch", "{out}/placement_groups.json", "{studio_home}/npi/pcb/*.py"]
+outputs = ["{pcb}"]
+summary_regex = { parts = 'saved \S+: (\d+) parts', errors = 'DRC: (\d+) errors', unconnected = '(\d+) unconnected, \d+ parity' }
+confirm = "Place and route the board again? This overwrites the board file (reload it in KiCad afterwards)."
+
+[[steps.options]]
+name = "mode"
+label = "Stages"
+help = "full = place and route; no-route = placement only (checks the floorplan)"
+values = ["full", "no-route"]
+args = { "no-route" = ["--no-route"] }
+
+[[steps.options]]
+name = "prestep"
+label = "Placement pre-step"
+help = "engine = the studio's own placer; PlaceNet = the learned placer's portfolio (argmax + 6 seeds, polished, pcbroute keeps the best, ~2 min with a GPU) as the engine's start; PlaceNet fast = 3 seeds (~1 min); Retrieval = the 5 most similar designer boards lend their placements, the best one routed against the engine's (no GPU, ~30 s). Without what a recipe needs, the engine's placement stays"
+values = ["engine", "PlaceNet", "PlaceNet fast", "Retrieval"]
+env = { "PlaceNet" = { PCB_PLACEMENT_PRESTEP = "placenet" }, "PlaceNet fast" = { PCB_PLACEMENT_PRESTEP = "placenet-fast" }, "Retrieval" = { PCB_PLACEMENT_PRESTEP = "retrieve" } }
+
+[[steps]]
+id = "drc"
+title = "DRC"
+kind = "kicad-drc"
+pcb = "{pcb}"
+sch = "{sch}"
+ok_when = ["errors == 0", "unconnected == 0", "parity == 0"]
+
+[[steps]]
+id = "replay"
+title = "Board replay"
+kind = "board-replay"
+pcb = "{pcb}"
+
+[[steps]]
+id = "fab"
+title = "Fab outputs"
+what = "npi.fab -> Gerbers zip, JLCPCB BOM + CPL, hand-solder list, renders"
+cmd = ["{py}", "-m", "npi.fab", "--pcb", "{pcb}", "--sch", "{sch}", "--out", "{out}/fab", "--name", "fpga_dac"]
+env = { PYTHONPATH = "{studio_home}" }
+inputs = ["{pcb}", "{studio_home}/npi/fab/*.py"]
+outputs = ["{out}/fab/fpga_dac_gerbers.zip", "{out}/fab/jlc_bom.csv", "{out}/fab/jlc_cpl.csv",
+           "{out}/fab/renders/front.png", "{out}/fab/renders/back.png"]
+requires = ["drc"]
+summary_regex = { parts = '\((\d+) parts in', lines = 'parts in (\d+) lines', hand = 'hand_solder.csv \((\d+)\)' }
+
+[[steps]]
+id = "dfm"
+title = "DFM"
+kind = "dfm"
+pcb = "{pcb}"
+profile = "jlcpcb-4l"           # profiles/jlcpcb-*.toml: the manufacturer's published capabilities; a board with
+                                # another layer count is checked against its sibling (jlcpcb-2l...): match_layers
+ok_when = ["high == 0"]
+
+[[steps]]
+id = "creepage"
+title = "Creepage"
+kind = "creepage"
+pcb = "{pcb}"
+# IPC-2221B Table 6-1 spacing between nets at different voltages ([[net]] entries in parts.toml or nets.toml;
+# GND, +12V-style names and VIN from requirements.toml are inferred). Nothing to check below 30 V, so it stays in
+# the pipeline; on a mains product set condition = "B2" (uncoated) or "B4" / "A5" (coated) and ok_when = ["high == 0"].
+condition = "B2"
+
+[[steps]]
+id = "dfa"
+title = "DFA"
+kind = "dfa"
+pcb = "{pcb}"
+sch = "{sch}"
+bom = "{bom}"
+parts = "{root}/parts.toml"
+quantity = 10                   # boards: stock and minimum-order checks, parts cost
+ok_when = ["high == 0"]
+
+[[steps]]
+id = "dft"
+title = "DFT"
+kind = "dft"
+pcb = "{pcb}"
+sch = "{sch}"
+
+[[steps]]
+id = "si"
+title = "SI / EMC"
+kind = "si"
+pcb = "{pcb}"
+# targets = { USB = 90, ETH = 100 }   # ohms per net-class name (differential for pair nets, single-ended otherwise);
+#                                     # classes named USB, ETH, DDR, PCIE, HDMI, LVDS, CAN or "Z50" need no table
+
+[[steps]]
+id = "bringup"
+title = "Bring-up plan"
+kind = "bringup"                # {build}/test/bringup.md + bringup.json (the results form) from the netlist, the DFT
+sch = "{sch}"                   # test points, fw/pinmap.json, requirements.toml (verify = "test") and parts.toml
+# python3 -m npi.test.bringup --results builds/.../test/bringup.json --requirements requirements.toml  # measured -> reqs
+
+[[steps]]
+id = "prodtest"
+title = "Production test"
+kind = "prodtest"               # test/prodtest/prodtest.py (yours after the first run), label SVG, results log
+# bringup = "{build}/test/bringup.json"; dir = "{root}/test/prodtest" (defaults)
+
+[[steps]]
+id = "dfmea"
+title = "DFMEA"
+kind = "dfmea"
+pcb = "{pcb}"
+sch = "{sch}"
+worksheet = "{root}/dfmea.toml"      # the engineer's rows and edits, merged by id (start from {studio}/dfmea.generated.toml)
+
+
+[[steps]]
+id = "power"
+title = "Power nets"
+kind = "verify-power"
+pcb = "{pcb}"
+sch = "{sch}"
+# amperes per rail at full output (PWR-2): +5V feeds the 3.3 V logic, the reference / clock LDOs and the XU316's
+# 0.9 V buck. The XU316 rails (datasheet 14.6): +0V9 sized here for the 1 A the datasheet asks the supply to deliver
+# (300 mA typical, the thermal step uses that), +1V8 = USB_VDD18 36 mA + VDDIOB18; +3V3 adds the XU316's IO,
+# USB_VDD33 (25 mA in FS transmit), its flash and the 1.8 V LDO.
+# Headphones / microphones: +-12VA per rail = line stages 45 mA + TPA6120A2 quiescent 2 x 13 mA + its full-scale
+# sine into 32 ohm (2.86 V through 22R: 75 mA peak, 2 x 24 mA average) + INA217 10 mA = 130 mA, so +-15V_RAW 135 mA
+# (2.0 W per B1215S, its rating); +3V3_ADC the PCM1863's AVDD (18 mA); phantom 49 V x 15 mA (two 6.81k feeds into a
+# short) from P48_VIN 80 mA; VIN = 0.4 A modules + 0.25 A K7805 + 4 relays + boost ~ 0.8 A
+currents = { VIN = 0.8, "+5V" = 0.52, "+3V3" = 0.39, "+1V2" = 0.02, "+3V3_REF" = 0.02, "+3V3_CLK" = 0.01, "+3V3_O44" = 0.015, "+3V3_O48" = 0.015, "+15V_RAW" = 0.135, "-15V_RAW" = 0.135, "+12VA" = 0.13, "-12VA" = 0.13, "+0V9" = 1.0, "+1V8" = 0.05, "XU_PLL_AVDD" = 0.005, "+3V3_ADC" = 0.02, "P48_VIN" = 0.08, "P48_RAW" = 0.015, "P48" = 0.015 }
+voltages = { VIN = 12, "+5V" = 5, "+3V3" = 3.3, "+1V2" = 1.2, "+3V3_REF" = 3.3, "+3V3_CLK" = 3.3, "+3V3_O44" = 3.3, "+3V3_O48" = 3.3, "+15V_RAW" = 15, "-15V_RAW" = -15, "+12VA" = 12, "-12VA" = -12, "+0V9" = 0.9, "+1V8" = 1.8, "XU_PLL_AVDD" = 0.9, "+3V3_ADC" = 3.3, "P48_VIN" = 12, "P48_RAW" = 49, "P48" = 48 }
+ok_when = []                         # informational: the findings inform, the pipeline goes on
+[[steps]]
+id = "thermal"
+title = "Thermal"
+kind = "verify-thermal"
+pcb = "{pcb}"
+sch = "{sch}"
+currents = { VIN = 0.8, "+5V" = 0.52, "+3V3" = 0.39, "+1V2" = 0.02, "+3V3_REF" = 0.02, "+3V3_CLK" = 0.01, "+3V3_O44" = 0.015, "+3V3_O48" = 0.015, "+15V_RAW" = 0.135, "-15V_RAW" = 0.135, "+12VA" = 0.13, "-12VA" = 0.13, "+0V9" = 0.3, "+1V8" = 0.05, "XU_PLL_AVDD" = 0.005, "+3V3_ADC" = 0.02, "P48_VIN" = 0.08, "P48_RAW" = 0.015, "P48" = 0.015 }
+voltages = { VIN = 12, "+5V" = 5, "+3V3" = 3.3, "+1V2" = 1.2, "+3V3_REF" = 3.3, "+3V3_CLK" = 3.3, "+3V3_O44" = 3.3, "+3V3_O48" = 3.3, "+15V_RAW" = 15, "-15V_RAW" = -15, "+12VA" = 12, "-12VA" = -12, "+0V9" = 0.9, "+1V8" = 1.8, "XU_PLL_AVDD" = 0.9, "+3V3_ADC" = 3.3, "P48_VIN" = 12, "P48_RAW" = 49, "P48" = 48 }
+ambient_c = 25
+# U3 K7805 is a switching module, not an LDO: 5 V x 0.5 A x (1/0.87 - 1) = 0.4 W (the LDO estimate says 3.5 W);
+# U5 LP5907-1.2 feeds the iCE40 core, ~20 mA: (3.3 - 1.2) V x 0.02 A = 0.05 W
+# U31 TLV62569 buck, 0.9 V x 0.3 A typical at ~85 %: 0.05 W; U32 LP5907-1.8, (3.3 - 1.8) V x 0.05 A = 0.075 W;
+# U29 XU316 itself: 0.9 V x 0.3 A + IO ~ 0.35 W (datasheet 14.6, typical)
+# U33 TPA6120A2: 24 V x 26 mA quiescent + a full-scale sine into 32 ohm (supply 2 x 0.58 W, load 2 x 0.15 W) ~ 1.2 W
+# (theta-JA 44.5 C/W on its thermal pad); U34 INA217 24 V x 10 mA; U35 PCM1863 85 mW; U36 LP5907 (5 - 3.3) x 20 mA;
+# the phantom boost ~0.2 W in all (U37 controller, Q4, D18)
+losses = { U3 = 0.4, U5 = 0.05, U31 = 0.05, U32 = 0.075, U29 = 0.35, U33 = 1.2, U34 = 0.24, U35 = 0.085, U36 = 0.035, U37 = 0.05, Q4 = 0.06, D18 = 0.08 }
+# U13 / U14 LP5907 feed only one 3.2x2.5 mm oscillator each (X1 45.1584 / X2 49.152 MHz, ~15 mA max at 3.3 V):
+# without these rails the step took the LDO's 250 mA rating and put 0.43 W in each (79 / 74 C)
+# the same losses as parts.toml power_w (K7805-1000R3 0.4 W, LP5907-1.2 0.05 W): the frozen ProductStudio app drops
+# `losses` from the step's config (its thermal.config.json had only ambient_c / enclosure), so give it the parts too
+parts = "{root}/parts.toml"
+enclosure = "none"                   # none | vented | sealed
+ok_when = []
+# Natural convection, still air: an FPGA DAC at 30 A depends on the prop wash. air_ms = 5 models 5 m/s of airflow.
+
+[[steps]]
+id = "cost"
+title = "Cost"
+kind = "cost"
+pcb = "{pcb}"
+sch = "{sch}"
+bom = "{bom}"
+quantities = [1, 10, 100]
+
+[[steps]]
+id = "mech"
+title = "Enclosure"
+kind = "mech"
+pcb = "{pcb}"
+parts = "{root}/parts.toml"
+process = "fdm"                 # profiles/mech-fdm.toml
+product_name = "FPGA DAC"
+rev = "A"
+ok_when = ["high == 0"]
+
+[[steps]]
+id = "cad"
+title = "3D files"
+kind = "kicad-3d"               # {out}/3d/: the board as STEP, GLB, WRL + a zip with the enclosure's STEP/STL
+pcb = "{pcb}"
+formats = ["step", "glb", "wrl"]   # also "stl"; parts without a 3D model are counted
+ok_when = ["missing_models == 0"]  # library substitutes and hardware/gen_models.py boxes: gen_pcb.py MODEL_SUBST
+
+[[steps]]
+id = "docs"
+title = "Documents"
+kind = "docs"                   # npi.docs in the venv: datasheet, manual, assembly and ordering guides from the
+sch = "{sch}"                   # pipeline's files (Markdown; PDF when typst is installed: scripts/get-typst.py)
+pcb = "{pcb}"
+bom = "{bom}"
+prose = "{root}/docs"           # intro.md, theory.md, safety.md: the prose you write; everything else is generated
+
+
+[[steps]]
+id = "gateware-sim"
+title = "Gateware sim"
+what = "iverilog: a 1 kHz I2S sine through volume, halfband 2x, CIC3 and the 5th-order modulator; bits vs sim/model.py"
+cmd = ["bash", "{root}/gateware/sim.sh"]
+inputs = ["{root}/gateware/*.v", "{root}/gateware/sim.sh", "{root}/sim/model.py", "{root}/sim/fx.py", "{root}/sim/check_gateware.py", "{root}/sim/check_fx.py"]
+outputs = ["{out}/gateware/bits.txt"]
+summary_regex = { bits = 'bits: (\d+)', mismatches = '\nmismatches: (\d+)', snr_db = 'SNR: (-?[\d.]+) dB', fx_mismatches = 'fx total mismatches: (\d+)', dsm_fx_mismatches = 'dsm total mismatches under effects: (\d+)' }
+ok_when = ["mismatches == 0", "bits > 50000", "snr_db > 110", "fx_mismatches == 0", "dsm_fx_mismatches == 0"]
+
+[[steps]]
+id = "gateware-synth"
+title = "Gateware synth"
+what = "yosys synth_ice40 for the iCE40UP5K: LUTs, DSPs, block RAMs against the part (no nextpnr here: README)"
+cmd = ["bash", "{root}/gateware/synth.sh"]
+inputs = ["{root}/gateware/*.v", "{root}/gateware/synth.sh", "{root}/sim/model.py"]
+outputs = ["{out}/gateware/dac.json", "{out}/gateware/stat.txt"]
+summary_regex = { luts = 'LUTs: (\d+)', carrys = 'CARRYs: (\d+)', ffs = 'FFs: (\d+)', dsps = 'DSPs: (\d+)', brams = 'BRAMs: (\d+)', sprams = 'SPRAMs: (\d+)' }
+ok_when = ["dsps <= 8", "brams <= 30", "sprams <= 4"]   # logic cells: gateware-pnr (LUTs alone hide carries and lone FFs)
+
+[[steps]]
+id = "gateware-pnr"
+title = "Gateware P&R"
+what = "nextpnr-ice40 --up5k sg48 with a PCF from the schematic's U8 pins, timing at MCLK 49.152 MHz, icepack .bin, routed.json"
+cmd = ["bash", "{root}/gateware/pnr.sh", "{sch}"]
+inputs = ["{root}/gateware/pnr.sh", "{root}/gateware/pcf.py", "{out}/gateware/dac.json", "{sch}"]
+outputs = ["{out}/gateware/dac.bin", "{out}/gateware/routed.json", "{out}/gateware/pnr_report.json"]
+requires = ["gateware-synth"]
+summary_regex = { lcs = 'LCs: (\d+) of', lc_pct = 'LCs: \d+ of \d+ \(([\d.]+) %\)', dsps = 'DSPs: (\d+) of', brams = 'BRAMs: (\d+) of', sprams = 'SPRAMs: (\d+) of', fmax_clk = 'fmax clk: ([\d.]+) MHz', failing = '(\d+) clocks failing' }
+ok_when = ["lcs <= 5280", "failing == 0"]
+
+[[steps]]
+id = "dac-sim"
+title = "DAC sim"
+what = "modulator (bit-exact) + 74LVC574 reclock with jitter + 1:3:3:1 FIR at 0.1 % + OPA1612 stages: FFT, THD+N, DR(A)"
+cmd = ["bash", "{root}/sim/run.sh"]
+inputs = ["{root}/sim/*.py", "{root}/sim/run.sh"]
+outputs = ["{out}/sim/dac_fft.png", "{out}/sim/dac_sim.json"]
+summary_regex = { snr_db = 'SNR: (-?[\d.]+) dB', thdn_db = 'THD\+N: (-?[\d.]+) dB', dr_a_db = 'DR\(A\): (-?[\d.]+) dB', noise_uv = 'noise floor: ([\d.]+) uV' }
+ok_when = ["thdn_db < -110", "dr_a_db > 120"]       # requirements AUD-1, AUD-2
+
+[[steps]]
+id = "fx-demo"
+title = "Effects demo"
+what = "the effects engine's bit-exact model: a 4 s excerpt dry and through each effect (WAV), tone / crossfeed responses, reverb impulse response"
+cmd = ["bash", "{root}/sim/fx_demo.sh"]
+inputs = ["{root}/sim/fx.py", "{root}/sim/fx_demo.py", "{root}/sim/fx_demo.sh"]
+outputs = ["{out}/fx/fx_responses.png", "{out}/fx/reverb_ir.png", "{out}/fx/dry.wav", "{out}/fx/reverb.wav"]
+summary_regex = { wavs = 'wavs: (\d+)', peak_dbfs = 'worst peak: (-?[\d.]+) dBFS', clipped = 'clipped: (\d+)', rt60_s = 'reverb RT60: ([\d.]+) s' }
+ok_when = ["clipped == 0"]
+
+[[steps]]
+id = "trace"
+title = "Traceability"
+kind = "trace"                  # requirements.toml against the DFMEA rows, test points, test/bringup.json and docs/
+# requirements, dfmea, testpoints, bringup, mech, docs default to the steps above; ok_when = ["uncovered == 0"] to gate
+
+
+[[steps]]
+id = "release"
+title = "Release"
+kind = "release"                # release/rev-{product.rev}/: fabrication, assembly, review, docs, mechanical + zip
+# requires: every gated step above (default); tag = true also git-tags rev-X when the tree is clean.
+# The summary's `dirty` counts uncommitted changes in the product (gitignored build outputs and release/ excluded):
+# phase concept records them in release.json, from phase proto on the step refuses to release until they are committed.
+
+[[steps]]
+id = "order3d"
+title = "Enclosure order kit"
+kind = "order-3dp"              # the enclosure checked for JLC3DP (jlc3dp.com) and its kit in release/order3d-rev-X/:
+mech = "mech"                   # STL files, settings.txt, parts.csv, zip. Opens nothing, orders nothing: the Order
+qty = 1                         # enclosure tab opens the quote page; you upload and pay there
+# material = "9600 Resin"       # default from the mech step's process: fdm PLA-P Plastic, sla 9600 Resin, mjf PA12-HP Nylon
+# requires = ["mech"] and ok_when = ["blockers == 0"] are the defaults. Last in the pipeline, after the release:
+# a blocked enclosure order never holds the board's release back, and the kit is compared with the package
+
+[[steps]]
+id = "report"
+title = "Build report"
+kind = "report"                 # {build}/docs/build_report.pdf: every step's images (schematic sheets, copper layers,
+pcb = "{pcb}"                   # renders, maps, enclosure, figures, perspective 3D views) and the time each step took;
+sch = "{sch}"                   # extra = "{root}/docs/report_extra.json" adds hand-written rows (design time, fix rounds)
+
+[[views]]
+id = "board"
+title = "Board"
+type = "board"                  # the findings on the board (board_view.js); #board?f=<finding id> links to one
+files = ["{studio}/drc.json", "{studio}/dfm.json", "{studio}/creepage.json", "{studio}/dft.json", "{studio}/si.json"]
+geom = "{studio}/board_geom.json"   # written by the DRC step
+follow = "drc"
+
+[[views]]
+id = "router"
+title = "Router"
+type = "route"                  # the board filling in while the router runs (npi.pcb.route_events)
+follow = "pcb"
+
+[[views]]
+id = "placement"
+title = "Placement"
+type = "placement"              # the placement simulation as a graph (parts gather around their nets), replayable;
+file = "{out}/placement_sim.json"   # Board.optimize() writes it next to the board ([placement] mode = "optimize")
+follow = "pcb"
+
+[[views]]
+title = "DAC sim"
+type = "images"
+files = ["{out}/sim/dac_fft.png"]
+help = "balanced output spectrum at 1 kHz -1 dBFS from sim/dac_sim.py: the modulator's noise shaping above 20 kHz, THD+N and DR(A) in the title"
+follow = "dac-sim"
+
+[[views]]
+title = "Effects"
+type = "images"
+files = ["{out}/fx/fx_responses.png", "{out}/fx/reverb_ir.png"]
+help = "tone and crossfeed responses and the reverb's impulse response from the bit-exact model (sim/fx.py); the demo WAVs are in the build's fx/ folder"
+follow = "fx-demo"
+
+[[views]]
+title = "Renders"
+type = "images"
+files = ["{out}/fab/renders/front.png", "{out}/fab/renders/back.png"]
+
+[[views]]
+title = "DRC"
+type = "findings"
+file = "{studio}/drc.json"
+stats = "{studio}/board_stats.json"
+
+[[views]]
+title = "DFM"
+type = "findings"
+file = "{studio}/dfm.json"
+
+[[views]]
+title = "Creepage"
+type = "findings"
+file = "{studio}/creepage.json"
+help = "IPC-2221B spacing between nets at different voltages; the pairs table is in creepage.json"
+
+[[views]]
+title = "DFA"
+type = "findings"
+file = "{studio}/dfa.json"
+help = "BOM against the parts database and JLCPCB's assembly rules; bom_review.csv is next to it"
+
+[[views]]
+title = "DFMEA"
+file = "{studio}/dfmea.md"
+help = "design FMEA: failure modes per part and rail with S/O/D and RPN; edit dfmea.toml to review, add actions or mark rows done"
+
+[[views]]
+title = "DFMEA findings"
+type = "findings"
+file = "{studio}/dfmea.json"
+
+[[views]]
+title = "DFT"
+type = "findings"
+file = "{studio}/dft.json"
+help = "probe access per rail and bus, debug header, current break, power LED; testpoints.csv is next to it"
+
+[[views]]
+title = "Power"
+type = "findings"
+file = "{studio}/power.json"
+help = "copper resistance, voltage drop, loss and the track / via / pour current limits of the power nets, and the switching-loop areas; power.md has the per-net table"
+[[views]]
+title = "Power map"
+type = "images"
+files = ["{studio}/power.png"]
+
+[[views]]
+title = "Thermal"
+type = "findings"
+file = "{studio}/thermal.json"
+help = "loss budget per part and the board's temperature; thermal.md has the part table"
+
+[[views]]
+title = "Thermal map"
+type = "images"
+files = ["{studio}/thermal.png"]
+
+[[views]]
+title = "SI / EMC"
+type = "findings"
+file = "{studio}/si.json"
+help = "impedance against the stackup, pair length and via matching, return-path splits, decoupling distance, switching hot loops"
+
+[[views]]
+title = "Bring-up"
+file = "{build}/test/bringup.md"
+help = "power-up order, expected rail voltages, supply limits, probe points and the requirement each step verifies; bringup.json next to it is the results form"
+
+[[views]]
+title = "Cost"
+file = "{studio}/cost.md"
+help = "JLCPCB estimate: PCB + assembly + parts per quantity (profiles/cost-jlcpcb.toml)"
+
+[[views]]
+title = "Enclosure"
+type = "images"
+files = ["{out}/mech/enclosure.png"]
+help = "the enclosure from the mech step (its family and process are set there); download its STEP and STL files from the 3D files tab"
+
+[[views]]
+id = "model3d"
+title = "3D view"
+type = "model3d"                # the cad step's GLB in three.js (orbit, presets, wireframe), with the enclosure's
+                                # enclosure.glb when the mech step wrote one; offline: python3 scripts/get-three.py
+
+[[views]]
+title = "3D files"
+type = "downloads"              # the 3d and mech steps' files, each a download (Board / Enclosure / Assembly / Bundle)
+
+[[views]]
+title = "Fit"
+type = "findings"
+file = "{out}/mech/fit.json"
+
+[[views]]
+id = "order3d"
+title = "Order enclosure"
+type = "order3d"                # the enclosure to a JLC3DP order: checks, material, estimate, kit, quote page, record
+
+[[views]]
+title = "Traceability"
+file = "{studio}/traceability.md"
+help = "per requirement: DFMEA rows, test points, bring-up results and documents that cover it; what traces to nothing"
+
+[[views]]
+title = "Traceability findings"
+type = "findings"
+file = "{studio}/traceability.json"
+
+[[views]]
+title = "Docs"
+file = "{out}/docs/datasheet.md"
+help = "the generated datasheet; manual.md, assembly.md, ordering.md, the PDFs and figures/ are next to it in the build's docs/ folder"
+
+[[views]]
+title = "Build report"
+type = "frame"
+file = "{build}/docs/build_report.pdf"
+help = "the report step's PDF: every generated image step by step, with the time each step took"
+
+[[views]]
+title = "README"
+file = "{root}/README.md"
+
+[claude]
+design_model = "opus"           # what the hub's "Claude designs it" runs on (local models manage edits only)
+loop_turns = 40                 # the design loop: turns until every step that gates the order is green ...
+loop_usd = 350                  # ... or this many dollars, whichever comes first
+loop_until = "gateware-pnr"      # the loop goes on until the gateware places, routes and meets timing on the UP5K
+                                 # (dac-sim and the bit-exact gateware-sim are gated before it)
+# npi.parts, npi.sch.symbols and npi.sch.check (python3 or /usr/bin/python3) are allowed on every product; these
+# are the template's own. gen_pcb.py only with --no-route: routing takes minutes and gigabytes, the studio does it.
+tools = ["Bash(/usr/bin/python3 hardware/gen_pcb.py --no-route:*)", "Bash(python3 hardware/gen_pcb.py --no-route:*)",
+         "Bash(grep:*)"]
+sources = ["{hw}/*.py", "{root}/studio.toml", "{root}/README.md", "{root}/requirements.toml", "{root}/parts.toml"]
+system = """
+- The circuit is code: hardware/gen_sch.py on the shared npi.sch library (configured in hardware/sch_lib.py).
+Placement, net classes, routing and pours are in hardware/gen_pcb.py on npi.pcb.build: a 4-layer board with a solid
+GND plane on In1.Cu (plane=, kept out of routing) and power/signals on In2.Cu. Never edit the generated
+.kicad_sch or .kicad_pcb files: the next run overwrites them.
+- Write the circuit without coordinates: `s.place(lib_id, prefix, value, {pin: net, None = no connect},
+footprint=..., group=...)` with no x, y, and the helpers `R(s, "4.7k", "SDA", "+3V3")`, `C(s, "100nF", "+3V3", "GND")`,
+`LED(s, "green", "LED_A", "GND")` (footprint= overrides). `d.group = "name"` sets the placement group for the parts
+after it. Parts connect by net name; the sheet is laid out and drawn for you. Rails fed only by connectors or
+passives get a PWR_FLAG automatically: never add s.flag() lines. Every pin needs a net (or None).
+- The board outline and floorplan are config, not code: studio.toml [board] recipe = "rect" (size = [W, H], holes)
+| "pi_hat" | "feather" | "qwiic" | "dip" (pins, row) gives the outline, holes and the form factor's headers;
+[placement] mode = "optimize" places every part that is not pinned. Pin only connectors and edge parts in
+[placement.pins] (J1 = { x = 4, y = 15, rot = 90, side = "front" }, footprint origin in mm from the top-left, y
+down), put switching loops in [placement] hot_loops = [["C1", "U1", "L1"]]; decoupling caps go to their IC by
+themselves. hardware/gen_pcb.py rarely needs editing beyond net classes and pours.
+- Symbols are KiCad library ids ("Lib:Name"): only use ones that exist, and look each one up BEFORE you use it with
+`python3 -m npi.sch.symbols WORDS` (e.g. `SHT4`, `USB_C_Receptacle`, `--lib Regulator_Linear 3.3`): it prints each
+id, its pins (number=name) and default footprint; `--fp WORDS` lists footprint ids for footprint=... (a symbol id is
+not a footprint). Never read or grep the KiCad library files: they are huge.
+- After editing the circuit, run `python3 -m npi.sch.check hardware/gen_sch.py` and fix what it reports until it
+shows 0 netlist mismatches and 0 ERC violations.
+- After editing the board, check the floorplan with `/usr/bin/python3 hardware/gen_pcb.py --no-route` (placement
+only, after a passing npi.sch.check: it reads the schematic that wrote). Never run gen_pcb.py without --no-route.
+- Your runs of the generators write to $PRODUCT_STUDIO_BUILD (a scratch folder), not the studio's build: read their
+output there, and leave the build to the studio.
+- Run the commands exactly as written here (no PYTHONPATH= prefix, no `cd`): the studio sets the path.
+- requirements.toml lists what the product must do (numbered); parts.toml the part decisions (LCSC numbers, heights).
+- Never guess an LCSC number. Find one with `python3 -m npi.parts search "22uF 0805" --basic` (JLCPCB basic parts are
+cheapest) and confirm it with `python3 -m npi.parts get C12345`: the MPN and package must be the part you mean."""
+suggestions = [
+  "Add a second LED on the input rail",
+  "Replace the screw terminal with a USB-C power input",
+  "Add a requirement for the output ripple and a test point to measure it",
+]
+
+[profile]
+# concept phase, but the FPGA code, the DAC simulation and the 3D models gate too: they are what makes this product
+gating = ["schematic", "kicad-erc", "pcb", "drc", "kicad-drc", "dfm", "dfa", "cost", "fab", "kicad-fab", "release",
+          "cad", "gateware-sim", "gateware-synth", "dac-sim"]
